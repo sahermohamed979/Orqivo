@@ -1,32 +1,53 @@
-import { ConfigService } from '@nestjs/config';
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
-import {
-  FastifyAdapter,
-  type NestFastifyApplication,
-} from '@nestjs/platform-fastify';
+import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { AppModule, ObserveInstrument } from './app.module.js';
-import { parseCorsOrigins, type EnvConfig } from './config/env.schema.js';
+import { configureApp, createFastifyAdapter } from './bootstrap.js';
+import { AppConfigService } from './config/app-config.service.js';
+import { validateEnv } from './config/env.schema.js';
+import { AdmissionService } from './core/admission/admission.service.js';
+import { initTelemetry } from './infrastructure/telemetry/otel.bootstrap.js';
 
 async function bootstrap(): Promise<void> {
+  const preValidated = validateEnv(process.env);
+  const telemetry = await initTelemetry(preValidated);
+
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter(),
+    createFastifyAdapter(preValidated),
     {
+      bufferLogs: true,
       instrument: ObserveInstrument,
     },
   );
 
-  const configService = app.get<ConfigService<EnvConfig, true>>(ConfigService);
-  const port = configService.get('PORT', { infer: true });
-  const host = configService.get('HOST', { infer: true });
-  const corsOriginRaw = configService.get('CORS_ORIGIN', { infer: true });
-  const allowedOrigins = parseCorsOrigins(corsOriginRaw);
+  await configureApp(app);
 
-  app.enableCors({
-    origin: allowedOrigins,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  });
+  const appConfig = app.get(AppConfigService);
+  const admissionService = app.get(AdmissionService);
+  const port = appConfig.get('PORT');
+  const host = appConfig.get('HOST');
+  const shutdownTimeoutMs = appConfig.get('SHUTDOWN_TIMEOUT_MS');
+
+  let shuttingDown = false;
+  const handleShutdownSignal = (): void => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    admissionService.startDraining();
+
+    const forceTimer = setTimeout(() => {
+      process.exit(1);
+    }, shutdownTimeoutMs);
+    forceTimer.unref();
+
+    void Promise.allSettled([app.close(), telemetry.shutdown()]).finally(() => {
+      clearTimeout(forceTimer);
+      process.exit(0);
+    });
+  };
+
+  process.once('SIGTERM', handleShutdownSignal);
+  process.once('SIGINT', handleShutdownSignal);
 
   await app.listen(port, host);
 }

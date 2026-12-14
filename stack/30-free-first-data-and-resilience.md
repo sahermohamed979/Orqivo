@@ -1,6 +1,6 @@
 # 30 — Free-first infrastructure, storage minimization and resilience
 
-> V1.9 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–40 define current scope.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 
 **Revision 1.9 — 2026-12-14.** Binding architectural scope; proposed numeric operating limits below must be disclosed and validated before signup opens. This is documentation, not deployed infrastructure. Chapter 31 is authoritative; this chapter and rule 18 elaborate storage and recovery. AWS is the only initial compute host. No WhatsApp, Telegram or email messaging integrations; in-app communication and notifications only. Identity uses vetted OIDC subject to feasibility; official REST/MCP/CLI agent connections remain in scope.

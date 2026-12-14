@@ -1,6 +1,6 @@
 # 20 — Agent profiles, knowledge retrieval (RAG) and memory
 
-> V1.9 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–40 define current scope.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 
 **Scope:** profile management is core identity, not RAG. Basic profiles V0.2, context delivery V0.4, scoped document RAG V0.5 for the V1.0 MVP; advanced memory V1.3. No hosted generation model required. External agents may decline or ignore supplied instructions; their provider/system policies remain authoritative. The platform enforces authorization independently of prompt compliance.

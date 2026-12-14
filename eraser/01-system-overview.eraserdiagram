@@ -1,4 +1,4 @@
-// AI Agents Workspace V1.9 AWS Only | Free-first proposed architecture
+// AI Agents Workspace V2.2 AWS Only | Free-first proposed architecture
 // Paste into Eraser Cloud Architecture Diagram editor
 colorMode pastel
 styleMode plain
@@ -13,6 +13,8 @@ Clients [color: blue] {
 Cloudflare Edge [icon: cloudflare, color: orange] {
   Security [icon: shield, label: "DNS / CDN / WAF / Turnstile"]
   Front [icon: vercel, label: "OpenNext on Workers"]
+  Public [icon: globe, label: "Static public landing / SEO"]
+  Demo [icon: monitor, label: "Browser fixture demo / no live calls"]
   Gateway [icon: shield, label: "Direct API/WSS route / coarse limits"]
   KV [icon: database, label: "KV: public config only"]
   Tunnel [icon: cloudflare, label: "Cloudflare Tunnel"]
@@ -22,11 +24,11 @@ AWS single node [icon: aws-ec2, color: blue, label: "AWS EC2 / 2 vCPU 2 GB propo
   Containers [icon: docker, color: blue] {
     API [icon: node-js, label: "NestJS + Fastify / REST API"]
     BYOA [icon: network, label: "External agent gateway / REST / MCP / SDK"]
-    Auth [icon: lock, label: "Auth / RBAC / tenant scope"]
-    Admission [icon: shield, label: "Global admission / weighted rate / concurrency"]
-    LRU [icon: database, label: "Bounded local LRU / 64 MiB initial"]
+    Auth [icon: lock, label: "Better Auth / Google / passkeys / RBAC"]
+    Admission [icon: shield, label: "Nest Throttler / weighted rate / concurrency"]
+    LRU [icon: database, label: "Bounded local LRU / 32 MiB launch"]
     Budget [icon: bar-chart, label: "Global budget / overload states"]
-    Chat [icon: socket-io, label: "Socket.IO / message replay"]
+    Chat [icon: socket-io, label: "Socket.IO / ticket / event limits / replay"]
     Billing [icon: credit-card, label: "Plans / entitlements / quotas"]
     Owner [icon: bar-chart, label: "Owner dashboard APIs"]
     Outbox [icon: database, label: "Transactional outbox / relay"]
@@ -66,7 +68,9 @@ User > Web
 Web <> Local: Bounded cache / delta sync
 Web <> BrowserWorkers: Client processing
 Web > Security: HTTPS / WSS
-Security > Front: UI and SEO
+Security > Front: UI
+Security > Public: Public static assets
+Public > Demo: Local fictional fixtures
 Front <> KV: Public config
 Security > Gateway: Authorized API traffic
 Gateway > Tunnel > API

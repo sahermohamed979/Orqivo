@@ -6,6 +6,16 @@ packages:
 
 allowBuilds:
   "@parcel/watcher": false
+  "@prisma/engines": true
+  "@scarf/scarf": false
   "@swc/core": false
+  esbuild: true
+  prisma: true
+  protobufjs: true
   sharp: false
   unrs-resolver: false
+  workerd: true
+overrides:
+  "effect@>=3.0.0 <=3.22.0": "3.22.1"
+  "terser@>=5.0.0 <5.51.3": "5.51.3"
+  "minimatch@>=11.0.6 <=11.0.9": "11.0.10"

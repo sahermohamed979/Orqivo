@@ -34,30 +34,32 @@ export function ApiStatusBadge() {
   const t = useTranslations();
 
   // Queries
-  const { data, isSuccess, isLoading } = useQuery({
+  const { data, isSuccess, isFetching, isPending, refetch } = useQuery({
     queryKey: ["backend", "health"] as const,
     queryFn: fetchBackendHealth,
+    enabled: false,
     retry: 0,
   });
 
   // Variables
-  const statusText = isLoading
+  const statusText = isFetching
     ? "..."
     : isSuccess && data
       ? `${t("statusHealthy")} (${data.service})`
       : t("statusUnavailable");
 
-  const dotClassName = isLoading
+  const dotClassName = isFetching || isPending
     ? "bg-zinc-400"
     : isSuccess
       ? "bg-emerald-500"
       : "bg-amber-500";
 
   return (
-    <div className="inline-flex items-center gap-2 rounded-full border border-black/10 px-3 py-1 text-sm dark:border-white/15">
+    <button type="button" onClick={() => void refetch()} disabled={isFetching}
+      className="mt-4 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-sm">
       <span className={`size-2 rounded-full ${dotClassName}`} />
       <span className="font-medium">{t("apiStatusLabel")}:</span>
-      <span className="text-zinc-600 dark:text-zinc-400">{statusText}</span>
-    </div>
+      <span className="text-muted-foreground">{isPending && !isFetching ? t("checkApi") : statusText}</span>
+    </button>
   );
 }

@@ -1,0 +1,344 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "example": "Hello World!"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Root service banner",
+        "tags": [
+          "Root"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Liveness probe (legacy alias)",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "HealthController_getLiveness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Liveness probe (process only, zero external dependencies)",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "HealthController_getReadiness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Readiness probe (admission state and mandatory dependencies)",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/plans": {
+      "get": {
+        "operationId": "SubscriptionsController_getPlans",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlansCatalogResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelopeDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List immutable V2.2 plan entitlements and global safety caps",
+        "tags": [
+          "Subscriptions"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "AI Agents Workspace API",
+    "description": "V2.2 Phase 01 Foundation API contract (NestJS + Fastify). Live payments and deferred Close features remain disabled.",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "scheme": "bearer",
+        "bearerFormat": "Token",
+        "type": "http",
+        "description": "Scoped agent or OAuth bearer token (Phase 02+)"
+      },
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "better-auth.session_token",
+        "description": "Opaque Better Auth HTTP-only session cookie (Phase 02+)"
+      }
+    },
+    "schemas": {
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "service": {
+            "type": "string",
+            "example": "server"
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2026-12-14T20:00:00.000Z"
+          },
+          "uptimeSeconds": {
+            "type": "number",
+            "example": 12
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "timestamp",
+          "uptimeSeconds"
+        ]
+      },
+      "DatabaseDependencyDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_configured",
+              "up",
+              "down"
+            ]
+          },
+          "latencyMs": {
+            "type": "number",
+            "example": 4
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ReadinessDependenciesDto": {
+        "type": "object",
+        "properties": {
+          "database": {
+            "$ref": "#/components/schemas/DatabaseDependencyDto"
+          }
+        },
+        "required": [
+          "database"
+        ]
+      },
+      "ReadinessResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "degraded",
+              "draining",
+              "unhealthy"
+            ]
+          },
+          "service": {
+            "type": "string",
+            "example": "server"
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2026-12-14T20:00:00.000Z"
+          },
+          "dependencies": {
+            "$ref": "#/components/schemas/ReadinessDependenciesDto"
+          },
+          "admission": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "timestamp",
+          "dependencies",
+          "admission"
+        ]
+      },
+      "GlobalSafetyLimitsDto": {
+        "type": "object",
+        "properties": {
+          "maxConcurrentTasks": {
+            "type": "number",
+            "example": 2
+          },
+          "liveStorageBudgetMiB": {
+            "type": "number",
+            "example": 5722
+          }
+        },
+        "required": [
+          "maxConcurrentTasks",
+          "liveStorageBudgetMiB"
+        ]
+      },
+      "PlansCatalogResponseDto": {
+        "type": "object",
+        "properties": {
+          "plans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "livePaymentsEnabled": {
+            "type": "boolean",
+            "example": false
+          },
+          "globalSafetyLimits": {
+            "$ref": "#/components/schemas/GlobalSafetyLimitsDto"
+          }
+        },
+        "required": [
+          "plans",
+          "livePaymentsEnabled",
+          "globalSafetyLimits"
+        ]
+      },
+      "ApiErrorDetailDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "VALIDATION_ERROR"
+          },
+          "message": {
+            "type": "string",
+            "example": "Request validation failed"
+          },
+          "statusCode": {
+            "type": "number",
+            "example": 400
+          },
+          "requestId": {
+            "type": "string",
+            "example": "7b57c1bc-0c9f-4e65-95ec-2b9f0f456f2a"
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2026-12-14T20:00:00.000Z"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "statusCode",
+          "requestId",
+          "timestamp"
+        ]
+      },
+      "ApiErrorEnvelopeDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ApiErrorDetailDto"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    }
+  }
+}

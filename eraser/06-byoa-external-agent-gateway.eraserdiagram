@@ -1,4 +1,4 @@
-// V1.9 AWS MVP | BYOA: candidates, not confirmed integrations
+// V2.2 AWS MVP | BYOA: candidates, not confirmed integrations
 colorMode pastel
 styleMode plain
 typeface clean
@@ -17,7 +17,7 @@ Cloudflare [icon: cloudflare, color: orange] {
  Edge [icon: shield, label: "WAF / rate limit / gateway / tunnel"]
 }
 AWS EC2 [icon: aws-ec2, color: blue] {
- Pair [icon: lock, label: "One-use pairing / scoped revocable credential"]
+ Pair [icon: lock, label: "One-use pairing / scoped token / OAuth refresh rotation"]
  Gateway [icon: network, label: "NestJS External Agent Gateway / REST + MCP"]
  Registry [icon: database, label: "Capability registry / compatibility status"]
  ACL [icon: shield, label: "Tenant / group / task / knowledge ACL"]
@@ -31,7 +31,7 @@ AWS EC2 [icon: aws-ec2, color: blue] {
 }
 Managed services [color: green] {
  DB [icon: postgres, label: "YugabyteDB / durable messages + tasks + registry"]
- Redis [icon: database, label: "Redis / ephemeral heartbeat"]
+ Redis [icon: database, label: "Aiven Valkey / ephemeral heartbeat"]
  Queue [icon: cloudflare, label: "Cloudflare Queues / retry / DLQ"]
  Kafka [icon: kafka, label: "Aiven Kafka / gated events"]
  Files [icon: cloudflare, label: "R2 / authorized knowledge files"]

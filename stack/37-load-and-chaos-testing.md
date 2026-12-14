@@ -6,3 +6,5 @@ Targets, not results: cached backend API p95 <=100ms; DB-backed API p95 <=500ms;
 Inject cache/Kafka/queue/DB/provider loss, process kill during commit/lease, expired queue, reordered duplicates, slow clients, revoked access, quota race, malformed payload and backup restore. Verify safe degradation, recovery time and durable reconciliation. Report actual results and unrun tests; tune plans from tested mixed workload. No public launch until gates pass and owner approves.
 
 Reports: CODEBASE-AUDIT, IMPLEMENTATION-TRACKER, PERFORMANCE-BASELINE, CAPACITY-REPORT, LOAD-TEST-RESULTS, SECURITY-AUDIT, FAILURE-RECOVERY, RESOURCE-BUDGET, PRODUCTION-READINESS, REMAINING-BLOCKERS (all .md under reports/).
+
+Use chapter 43 conservative launch limits for live beta. Higher earlier test levels are isolated benchmarks only. Add public landing/demo origin-outage test, no live demo requests, invite-cap race, mixed workload with 2 worker slots and overload admission. Record measured accepted throughput and reserve headroom; do not raise live caps automatically.

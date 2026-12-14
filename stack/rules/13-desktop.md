@@ -1,6 +1,6 @@
 # Deferred — Close Version only
 
-> V1.8 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Close Version features are design references only, not implementation instructions.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 
 Desktop/Tauri is not in AWS MVP. Do not create a desktop app or native release pipeline. Full future specification is in `02-Close-Version/stack/rules/13-desktop.md` within the delivery package. Shared API contracts may remain portable without native implementation.

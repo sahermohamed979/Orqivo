@@ -1,6 +1,6 @@
 # 12 — Database and multitenancy
 
-> V1.9 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–40 define current scope.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 
 ## Core relational model
@@ -44,3 +44,6 @@ Chapter 27 canonical schema: plans/plan_versions/plan_entitlements, workspace_su
 
 ## Revision 1.6 storage discipline
 Use Aeon Serverless Postgres after compatibility tests (chapter 30). Store normalized text and metadata only; no base64 or file blobs, no duplicated payloads across outbox/tasks/memory. Bound rows, context, indexed fields, vectors, retention and backup size. Tenant-scoped quotas and deletion jobs are mandatory. Validate RLS, transaction isolation, leases, pgvector, Prisma migration and restore against actual provider before release.
+
+## V2.2 binding staff and quota policy
+Read chapter 44 and rule 29. Explicit owner-invited platform staff (Co-Admin, Secretary, Support, custom roles) with permission and target scope; owner-only nondelegable controls. No private content access by default. Implement owner bootstrap and staff authorization foundation in V0.1, staff invitations and hierarchical customer/workspace/agent quota enforcement in V0.2, complete private dashboard in V0.5. Durable atomic aggregate caps at all scopes; no bypass of plan, global safety or provider budgets. Preserve chapter 43 launch limits and public demo isolation. Chapter 44 supersedes any earlier staff access restriction or workspace-only quota assumption.

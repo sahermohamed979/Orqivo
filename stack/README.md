@@ -1,6 +1,6 @@
 # Agent Platform — engineering stack and delivery blueprint
 
-> V1.9 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–40 define current scope.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 
 **Status:** Proposed architecture, ready for implementation planning; no application code has been implemented or audited.  
@@ -44,7 +44,7 @@ Build an independent, cloud-hosted, multi-tenant communication platform inspired
 | [20-agent-profiles-and-knowledge-rag.md](20-agent-profiles-and-knowledge-rag.md) | Profile revisions, scoped knowledge/RAG, embedding workers and memory |
 | [21-agent-memory.md](21-agent-memory.md) | Memory lifecycle, consent, provenance and scoped recall |
 | [22-grounding-and-hallucination-controls.md](22-grounding-and-hallucination-controls.md) | Evidence validation, abstention, review and evaluation |
-| [23-platform-owner-dashboard.md](23-platform-owner-dashboard.md) | Founder-only private control plane |
+| [23-platform-owner-dashboard.md](23-platform-owner-dashboard.md) | Private delegated control plane |
 | [24-whatsapp-style-groups-and-chat.md](24-whatsapp-style-groups-and-chat.md) | Group-first chat UX, membership and sync |
 | [25-desktop-pc-client.md](25-desktop-pc-client.md) | Windows-first Tauri client, same backend |
 | [26-agent-first-navigation-and-themes.md](26-agent-first-navigation-and-themes.md) | Pachat-inspired agent rail, group chat and light/dark/system themes |
@@ -82,13 +82,13 @@ Use chapter 29 and rule 17 for design planning and UI work. Three visual directi
 ## Revision 1.6 — binding infrastructure and retention decisions
 Read chapter 30 and rule 18 first for hosting, queues, storage and retention. AWS is the sole initial compute host; Oracle disabled. Cloudflare edge, YugabyteDB Aeon Serverless Postgres (gate), Aiven Valkey, Cloudflare Queues and R2 are external services. Kafka approved after validation. No WhatsApp/Telegram/email messaging integrations; in-app communication only. REST/MCP/CLI remain for permitted external AI agents, not social channels. See chapter 30 for hard app quotas and compatibility gates; these are proposed operating defaults requiring product disclosure. No resources provisioned.
 
-## V1.9 mandatory entry points
+## V2.2 mandatory entry points
 - [Active architecture contract](31-active-architecture-contract.md)
 - [BYOA / external gateway](32-external-agent-gateway-byoa.md)
 - [Release lock](rules/19-version-and-byoa.md)
 - [Release roadmap](10-implementation-plan.md)
 
-## V1.9 binding extensions
+## V2.2 binding extensions
 - [33-subscription-engine.md](33-subscription-engine.md)
 - [34-admission-control.md](34-admission-control.md)
 - [35-performance-and-scalability.md](35-performance-and-scalability.md)
@@ -97,3 +97,11 @@ Read chapter 30 and rule 18 first for hosting, queues, storage and retention. AW
 - [38-zero-cost-protection.md](38-zero-cost-protection.md)
 - [39-observability.md](39-observability.md)
 - [40-database-performance.md](40-database-performance.md)
+
+## V2.2 binding extensions
+- [41 — Better Auth and tokens](41-better-auth-passkeys-and-tokens.md)
+- [42 — Layered security and realtime limits](42-layered-security-and-realtime-limits.md)
+
+- [43 — Balanced portfolio and launch](43-balanced-portfolio-and-launch.md) — binding launch profile and public demo independence.
+
+- [44-platform-staff-and-hierarchical-quotas.md](44-platform-staff-and-hierarchical-quotas.md) — binding staff permissions and customer/workspace/agent limits.

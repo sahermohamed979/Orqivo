@@ -1,6 +1,6 @@
 # 13 — Next.js frontend, SEO and UX
 
-> V1.9 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–40 define current scope.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 
 ## Architecture
@@ -36,3 +36,6 @@ Chapter 28 defines the proposed three-pane shell, tokens, onboarding and respons
 
 ## Revision 1.5 design integration
 Use chapter 29 and rule 17 for design planning, approved tokens and rendered UI review.
+
+## V2.2 portfolio independence
+Chapter 43 and rule 28 govern public landing, demo and case study. Static/edge-cached public route group must not perform session or origin/API lookups, including shared layouts. Demo uses bounded local fictional fixtures only, no live API/AI, visibly labeled simulation. Private app remains dynamic authenticated and uncached. Verify public HTML and demo with origin unavailable; public pricing/capability copy must distinguish implemented, planned and simulated features.

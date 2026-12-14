@@ -22,6 +22,11 @@
       "dependsOn": ["^build"],
       "cache": false
     },
+    "client#test:e2e": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "passThroughEnv": ["PLAYWRIGHT_CHANNEL"]
+    },
     "format": {
       "cache": false
     }

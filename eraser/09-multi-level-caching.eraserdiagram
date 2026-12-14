@@ -1,23 +1,28 @@
-// AI Agents Workspace V1.9 — editable Eraser cloud architecture source
+// AI Agents Workspace V2.2 — editable Eraser cloud architecture source
 colorMode pastel
 styleMode plain
 typeface clean
 direction right
 Browser [icon: react, color: blue] {
+ Visitor [icon: users, label: "Public visitor"]
+ Demo [icon: monitor, label: "Simulated team / local fixtures and reset"]
  Query [icon: database, label: "TanStack Query / Dexie / bounded recent pages"]
 }
 Edge [icon: cloudflare, color: orange] {
- CDN [icon: database, label: "Public immutable assets ONLY"]
+ CDN [icon: database, label: "Immutable /_next/static/*"]
+ Pages [icon: cloudflare, label: "OpenNext / public AR and EN prerenders"]
  Tunnel [icon: cloudflare, label: "Private API / no shared caching"]
 }
 AWS [icon: aws-ec2, color: blue] {
  Auth [icon: lock, label: "Revalidate tenant / permission"]
- LRU [icon: database, label: "Local bounded LRU / scoped keys"]
+ LRU [icon: database, label: "Scoped LRU / 32 MiB total"]
  Single [icon: cpu, label: "Single flight / TTL / jitter"]
 }
 Valkey [icon: database, color: green, label: "Aiven Valkey / gated cache"]
 DB [icon: postgres, color: green, label: "Aeon authoritative data"]
-Query > CDN: Public assets
+Visitor > CDN: Versioned CSS / JS / fonts
+Visitor > Pages: Landing and demo without AWS
+Pages > Demo: Local interaction
 Query > Tunnel > Auth > LRU
 LRU > Single: Miss
 Single <> Valkey: Scoped lookup

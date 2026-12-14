@@ -1,4 +1,4 @@
-// AI Agents Workspace V1.9 — AWS Only / proposed baseline
+// AI Agents Workspace V2.2 — AWS Only / proposed baseline
 colorMode pastel
 styleMode plain
 typeface clean
@@ -32,7 +32,7 @@ Memory [color: green] {
   Long [icon: database, label: "Long term / approved compact facts"]
   Semantic [icon: search, label: "Semantic / RAG"]
   Episode [icon: database, label: "Episodic / task outcomes"]
-  Temp [icon: database, label: "Temporary / TTL Redis"]
+  Temp [icon: database, label: "Temporary / Aiven Valkey TTL"]
   Shared [icon: users, label: "Shared workspace knowledge"]
 }
 Upload > Browser > Reserve

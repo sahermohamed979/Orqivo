@@ -14,3 +14,5 @@ Aiven Kafka integration active scope after verified free tier, region, TLS, clie
 | EC2 | restart or restore from tested backup on approved compute; no HA claim |
 
 Compose health checks and restart policy; unhealthy-but-running requires a bounded health-based supervisor/rollback, not restart policy alone. Graceful shutdown: readiness false, stop admissions/claims, drain bounded requests, release/recover leases, flush capped logs. CI build immutable ARM image, test, deploy health check and explicit rollback on approval; compatible migrations and backup. Restore test, recovery record and independent encrypted backup subject to verified free capacity. Single EC2 and shared Cloudflare failure domain remain.
+
+Public landing and simulated demo must remain independent of EC2/DB/cache/brokers; test origin loss. Follow chapter 43 launch profile and degrade optional work first. No absolute uptime claim.

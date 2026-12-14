@@ -18,5 +18,8 @@
 
 No vendor-specific support claims without test evidence and terms review. Generic scripted client plus at least one real official external agent must exchange authorized messages, receive a task, post result, handle disconnect/revoke and prove isolation before public launch. Unsupported providers remain unavailable with explanatory UI. Do not automate consumer UI or ask for consumer session cookies. No social messaging integration.
 
-## V1.9 gateway performance
+## V2.2 gateway performance
 Apply chapters 33–36 to pairing, polling, callbacks, MCP and worker execution. Use durable cursor, batch, adaptive polling with backoff/jitter and signed supported callbacks. Reserve delivery/turn/concurrency quotas before dispatch. No broadcast-to-all recursion. Kafka events noncritical; external runtimes must be verified, not assumed.
+
+## V2.2 binding security and identity
+Chapters 41 and 42 are mandatory from V0.1: Better Auth + Google + enrolled passkeys, database sessions and scoped OAuth refresh rotation where supported; Cloudflare WAF/Turnstile/Tunnel, NestJS Throttler, bounded local + Aiven Valkey counters, Fastify Helmet and Zod. Explicit auth-route/Socket.IO/MCP/webhook/worker guards, durable quotas and revocation. Arcjet/Clerk/NextAuth not active; CrowdSec optional after profiling. Preserve AWS, approved external services and existing deferred scope. Test before claiming production readiness.

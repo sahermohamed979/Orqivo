@@ -1,236 +1,50 @@
-# Ai-workspace — V0.1 Foundation Progress Report
+# Ai-workspace — V2.2 Phase 01 Production Foundation Progress
 
-Generated: 2026-12-14
+Last updated: 2026-12-14
 
-## Root Cause of `ERR_PNPM_NOT_IN_WORKSPACE`
+## Verified Baseline Preserved
+- `pnpm@12.29.0`, `turbo@2.11.14`, `next@16.5.1`, `prisma@7.10.1`, `better-auth@1.7.30`.
+- `pnpm-lock.yaml` and `pnpm-workspace.yaml` overrides/build policies preserved untouched (`0` new packages installed).
+- `pnpm audit` and `pnpm audit --prod`: **No known vulnerabilities found**.
+- Git checkpoint `318ceb9` preserved.
 
-1. The monorepo root (`C:\next\Ai-workspace`) had no `pnpm-workspace.yaml`, so `pnpm add -Dw turbo` failed because `-w` requires a workspace root.
-2. `client/` had a nested `pnpm-workspace.yaml` and a conflicting `packageManager` field (`pnpm@12.18.0` vs root `pnpm@12.29.0`).
-3. Root `package.json` was missing `"private": true` and Turborepo scripts.
+## Completed Phase 01 Deliverables
+1. **Environment Configuration** (`server/src/config/env.schema.ts`, `app-config.service.ts`, `app-config.module.ts`, `server/.env.example`, `client/src/lib/schemes/env.schema.ts`, `client/src/shared/lib/config/server-env.ts`, `client/.env.example`):
+   - Zod-validated schemas for `development`/`test`/`staging`/`production` with fail-fast production checks and V2.2 launch ceilings (`50` RPS, `25` in-flight, `2` concurrent tasks, `5722` MiB live R2 cap, `DB_POOL_MAX <= 5`).
+   - Browser guard in `getServerEnv()` preventing server env access from client bundles.
+2. **Database Foundation** (`server/prisma.config.ts`, `server/prisma/schema.prisma`, `server/src/infrastructure/database/prisma.service.ts`, `database.module.ts`):
+   - Prisma 7 (`prisma-client` generated to `server/src/generated/prisma`, ignored in `.gitignore` & `.oxlintrc.json`) + `@prisma/adapter-pg` bounded `pg.Pool`.
+   - Lazy init, bounded `SELECT 1` health check, `withTransaction`, and bounded shutdown.
+3. **Backend Core, Security & Logging** (`server/src/bootstrap.ts`, `main.ts`, `app.module.ts`, `common/filters/global-exception.filter.ts`, `common/pipes/zod-validation.pipe.ts`, `infrastructure/logger/logger.config.ts`, `infrastructure/telemetry/otel.bootstrap.ts`):
+   - `@fastify/helmet`, strict explicit `CORS_ORIGIN` callback allowlist, `TRUST_PROXY` validation, `1 MiB` body limit (`413 PAYLOAD_TOO_LARGE`), `15s` timeout, `x-request-id` correlation, `Cache-Control: private, no-store`.
+   - `nestjs-pino` JSON logging with secret/PII/prompt redaction and slow-request detection; OpenTelemetry SDK bootstrap disabled unless `OTEL_ENABLED=true`.
+   - Standardized `ApiErrorEnvelopeDto` with production/staging error redaction and graceful `SIGTERM`/`SIGINT` drain.
+4. **Health & Readiness** (`server/src/health/health.controller.ts`, `server/src/core/admission/admission.interceptor.ts`):
+   - `GET /health` & `GET /health/live` (zero external deps, `200` while draining).
+   - `GET /health/ready` (checks `AdmissionService` + `PrismaService.checkHealth()`, returns `503` when draining or DB unhealthy/missing-required).
+5. **API Documentation & Typed Frontend Client** (`server/src/config/openapi.setup.ts`, `server/scripts/export-openapi.mjs`, `server/docs/openapi.json`, `server/docs/asyncapi.yaml`, `client/src/shared/lib/api/*`):
+   - `/openapi.json`, `/api-docs` (Swagger UI), `/reference` (Scalar) enabled in dev/test and returning `404` when `API_DOCS_ENABLED=false`.
+   - `openapi-typescript` generated `client/src/shared/lib/api/schema.d.ts` + `openapi-fetch` `apiClient` + `ApiClientError`.
+6. **Frontend Boundaries** (`client/src/app/[locale]/error.tsx`, `global-error.tsx`, `loading.tsx`, `not-found.tsx`, `client/vitest.config.mts`):
+   - Localized AR RTL / EN LTR boundaries and client unit test suite.
+7. **Deployment Foundation** (`.dockerignore`, `server/Dockerfile`, `docker-compose.yml`):
+   - Multi-stage ARM64 non-root `server/Dockerfile` and single-service `docker-compose.yml` with resource caps and `/health/live` healthcheck.
 
-All three causes were fixed at the root without workarounds.
-
-## Completed Setup Tasks
-
-### 1. Environment Verification
-- Node.js: `v26.15.0` (system install; no `nvm`/`fnm`/`volta`/`nvs` detected)
-- npm: `11.10.1`
-- pnpm: `12.29.0`
-- Git: `2.51.2.windows.1`
-- Existing `.git` repositories: none found in root, `client/`, or `server/`.
-
-### 2. Monorepo Configuration (pnpm + Turborepo)
-- Created root `pnpm-workspace.yaml` covering `client`, `server`, `worker`, and `packages/*`, with `allowBuilds` policies (`@parcel/watcher: false`, `@swc/core: false`, `sharp: false`, `unrs-resolver: false`).
-- Removed nested `client/pnpm-workspace.yaml` and conflicting `client/package.json` `packageManager` field.
-- Updated root `package.json` with `private: true`, `packageManager: "pnpm@12.29.0"`, and scripts (`dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `format`).
-- Created `turbo.json` with task pipelines for `build`, `dev`, `lint`, `typecheck`, `test`, `test:e2e`, and `format`.
-- Created root `.gitignore` protecting `.env*` (allowing `.env.example`), keys, `node_modules`, `.next`, `dist`, `.turbo`, logs, and coverage.
-- Installed `turbo` at the workspace root using a single root `pnpm-lock.yaml`.
-- Preserved `client/` and `server/` directories; did not create empty `worker/` or `packages/` directories.
-
-### 3. Frontend (`client/`)
-- Preserved existing Next.js 16 + React 19 + TypeScript strict + Tailwind CSS v4 + Turbopack + ESLint scaffold.
-- Added `@tanstack/react-query`, `next-intl`, `zod`, `clsx`, `tailwind-merge`, `class-variance-authority`, and `lucide-react`.
-- Configured `next-intl` with Arabic (`ar`, `dir="rtl"`) and English (`en`, `dir="ltr"`):
-  - `src/i18n/routing.ts`, `src/i18n/request.ts`, `src/i18n/navigation.ts`
-  - `src/messages/en.json`, `src/messages/ar.json`
-  - `src/proxy.ts` (Next.js 16 proxy convention, verified from `client/node_modules/next/dist/docs/messages/middleware-to-proxy.md`)
-  - `src/app/[locale]/layout.tsx` (Server Component setting `lang`, `dir`, `Geist`, `Geist_Mono`, and `Noto_Sans_Arabic`)
-  - `src/app/[locale]/page.tsx` (Server Component shell)
-  - Removed replaced `src/app/layout.tsx` and `src/app/page.tsx`.
-- Added TanStack Query v5 provider (`src/components/providers/query.provider.tsx`) composed in `src/components/providers/app.provider.tsx`.
-- Added Zod frontend environment validation (`src/lib/schemes/env.schema.ts`) and `client/.env.example`.
-- Added shadcn/ui foundation (`components.json`, `src/lib/utils.ts`, `src/components/ui/button.tsx`).
-- Added minimal components: `src/components/shared/locale-switcher.tsx` and `src/components/features/health/api-status-badge.tsx`.
-- Configured `dev` and `start` scripts to port `3000` and added `typecheck`.
-
-### 4. Backend (`server/`)
-- Preserved existing NestJS 12 ESM-only (`"type": "module"`), TypeScript strict, Vitest, oxlint, and Prettier setup.
-- Replaced `@nestjs/platform-express` and `@types/express` with `@nestjs/platform-fastify` and `fastify`.
-- Added `@nestjs/config` and `zod`.
-- Added Zod environment validation (`src/config/env.schema.ts`) wired into `ConfigModule.forRoot({ isGlobal: true, validate: validateEnv })` in `src/app.module.ts`.
-- Switched `src/main.ts` to `FastifyAdapter` with explicit CORS allowlist via `CORS_ORIGIN`, defaulting to `http://localhost:3000` and binding to `PORT=4000`, `HOST=127.0.0.1`.
-- Added minimal `HealthModule` (`src/health/health.module.ts`, `src/health/health.controller.ts`, `src/health/health.controller.spec.ts`) exposing `GET /health`.
-- Updated `test/app.e2e-spec.ts` to use `FastifyAdapter` and `app.inject()` covering both `GET /` and `GET /health`.
-- Added `server/.env.example` and `typecheck` script in `server/package.json`.
-
-### 5. Documentation & Workspace Rules (Reconciled with V1.8)
-- Read and reconciled against the newly added V1.8 documentation:
-  - `stack/README.md`
-  - `stack/AGENTS.md`
-  - `stack/02-target-architecture.md`
-  - `stack/10-implementation-plan.md`
-  - `stack/31-active-architecture-contract.md`
-  - `stack/32-external-agent-gateway-byoa.md`
-  - `stack/rules/README.md`
-  - `stack/rules/19-version-and-byoa.md`
-  - `eraser/README.md` (6 `.eraserdiagram` sources present)
-- Updated root `AGENTS.md` and `.agents/rules/` (`monorepo.md`, `frontend.md`, `backend.md`, `security.md`) with valid frontmatter to reflect the active V1.8 AWS MVP contract, release lock, BYOA rules, Impeccable workflow, and `client/` ≡ `apps/web`, `server/` ≡ `apps/api` mapping.
-- Confirmed relevant installed skills: `impeccable`, `graphify`, `security-audit`.
-
-## Installed Dependencies and Versions
-
-### Root (`package.json`)
-- `turbo`: `2.11.14` (devDependency)
-
-### Frontend (`client/package.json`)
-- `next`: `16.5.1`
-- `react`: `19.3.1`
-- `react-dom`: `19.3.1`
-- `@tanstack/react-query`: `5.108.7`
-- `next-intl`: `4.17.2`
-- `zod`: `4.6.7`
-- `clsx`: `2.1.1`
-- `tailwind-merge`: `3.7.3`
-- `class-variance-authority`: `0.7.1`
-- `lucide-react`: `1.91.0`
-- `tailwindcss`: `4.3.3` (dev)
-- `@tailwindcss/turbopack`: `4.3.3` (dev)
-- `eslint`: `^10` (installed `10.17.0`, dev)
-- `eslint-config-next`: `16.5.1` (dev)
-- `typescript`: `^5` (dev)
-
-### Backend (`server/package.json`)
-- `@nestjs/common`: `^12.0.1`
-- `@nestjs/core`: `^12.0.1`
-- `@nestjs/config`: `12.1.1`
-- `@nestjs/platform-fastify`: `12.6.3`
-- `@nestjs/observe`: `^0.3.0`
-- `fastify`: `5.12.9`
-- `zod`: `4.6.7`
-- `reflect-metadata`: `^0.2.2`
-- `rxjs`: `^7.8.1`
-- `@nestjs/cli`: `^12.0.0` (dev)
-- `@nestjs/testing`: `^12.0.1` (dev)
-- `oxlint`: `^1.58.0` (dev)
-- `prettier`: `^3.4.2` (dev)
-- `typescript`: `^6.0.2` (dev)
-- `vitest`: `^4.1.2` (dev)
-
-Removed from `server/`: `@nestjs/platform-express`, `@types/express`.
-
-## Final Folder Structure
-
-```text
-Ai-workspace/
-├── .agents/
-│   └── rules/
-│       ├── backend.md
-│       ├── frontend.md
-│       ├── monorepo.md
-│       └── security.md
-├── client/
-│   ├── .env.example
-│   ├── components.json
-│   ├── eslint.config.mjs
-│   ├── next.config.ts
-│   ├── package.json
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── [locale]/
-│   │   │   │   ├── layout.tsx
-│   │   │   │   └── page.tsx
-│   │   │   ├── favicon.ico
-│   │   │   └── globals.css
-│   │   ├── components/
-│   │   │   ├── features/health/api-status-badge.tsx
-│   │   │   ├── providers/
-│   │   │   │   ├── app.provider.tsx
-│   │   │   │   └── query.provider.tsx
-│   │   │   ├── shared/locale-switcher.tsx
-│   │   │   └── ui/button.tsx
-│   │   ├── i18n/
-│   │   │   ├── navigation.ts
-│   │   │   ├── request.ts
-│   │   │   └── routing.ts
-│   │   ├── lib/
-│   │   │   ├── schemes/env.schema.ts
-│   │   │   └── utils.ts
-│   │   ├── messages/
-│   │   │   ├── ar.json
-│   │   │   └── en.json
-│   │   └── proxy.ts
-│   └── tsconfig.json
-├── server/
-│   ├── .env.example
-│   ├── .oxlintrc.json
-│   ├── .prettierrc
-│   ├── nest-cli.json
-│   ├── package.json
-│   ├── src/
-│   │   ├── config/env.schema.ts
-│   │   ├── health/
-│   │   │   ├── health.controller.spec.ts
-│   │   │   ├── health.controller.ts
-│   │   │   └── health.module.ts
-│   │   ├── app.controller.spec.ts
-│   │   ├── app.controller.ts
-│   │   ├── app.module.ts
-│   │   ├── app.service.ts
-│   │   └── main.ts
-│   ├── test/
-│   │   └── app.e2e-spec.ts
-│   ├── tsconfig.json
-│   ├── vitest.config.e2e.ts
-│   └── vitest.config.ts
-├── .gitignore
-├── AGENTS.md
-├── package.json
-├── pnpm-lock.yaml
-├── pnpm-workspace.yaml
-├── PROGRESS.md
-└── turbo.json
-```
-
-## Verification Results
-
-| Check | Command | Status | Details |
+## Verification Evidence (All Executed After Final Edit)
+| Check | Command | Result | Details |
 | --- | --- | --- | --- |
-| Workspace discovery | `pnpm ls -r --depth -1` | PASS | Discovered `ai-workspace`, `client`, `server` |
-| Single lockfile | File scan | PASS | Only root `pnpm-lock.yaml` and `pnpm-workspace.yaml` exist |
-| Typecheck | `pnpm typecheck` | PASS | `client` + `server` succeeded in `3.2s` |
-| Lint | `pnpm lint` | PASS | `client` ESLint + `server` oxlint (0 warnings, 0 errors) in `10.2s` |
-| Production build | `pnpm build` | PASS | `nest build` + `next build` (Turbopack, `/en` & `/ar` static, `ƒ Proxy`) in `23.2s` |
-| Unit tests | `pnpm test` | PASS | 2/2 files, 2/2 tests passed (`server` Vitest) |
-| E2E tests | `pnpm test:e2e` | PASS | 1/1 file, 2/2 tests passed (`GET /`, `GET /health` via Fastify `inject`) |
-| Backend live startup | `node server/dist/main.js` | PASS | `GET http://127.0.0.1:4000/health` returned `200 OK`, CORS header `http://localhost:3000` |
-| Frontend live startup | `pnpm --filter client start` | PASS | `GET /en` returned `200` (`dir="ltr"`), `GET /ar` returned `200` (`dir="rtl"`) |
-| Peer dependencies | `pnpm peers check` | WARN | `eslint@10.17.0` exceeds `^9` peer range declared by `eslint-plugin-import`, `eslint-plugin-jsx-a11y`, `eslint-plugin-react` (non-blocking; lint passes) |
+| Frozen install | `pnpm install --frozen-lockfile --strict-peer-dependencies` | PASS | Lockfile passes supply-chain policies (`105ms`) |
+| Security audit | `pnpm audit` & `pnpm audit --prod` | PASS | `No known vulnerabilities found` |
+| Prisma CLI & Schema | `pnpm -C server exec prisma --version` & `prisma validate` | PASS | `7.10.1`, schema valid |
+| OpenAPI export & TS | `pnpm -C server run openapi:export` & `pnpm -C client run api:types` | PASS | `server/docs/openapi.json` & `client/src/shared/lib/api/schema.d.ts` generated |
+| Typecheck | `pnpm typecheck` | PASS | `client` + `server` (`2.605s`) |
+| Lint | `pnpm exec turbo run lint --force` | PASS | `oxlint` (0 warnings/0 errors on 38 files) + `eslint` (`5.594s`) |
+| Production build | `pnpm exec turbo run build --force` | PASS | `nest build` + `next build` (`7.653s`) |
+| Cloudflare OpenNext | `pnpm -C client run build:cloudflare` | PASS | `.open-next/worker.js` built (`28s`, Windows advisory warning) |
+| Unit tests | `pnpm test` | PASS | `server`: 7/7 files (39/39), `client`: 2/2 files (6/6) (`1.325s`) |
+| Server E2E | `pnpm -C server run test:e2e` | PASS | 1/1 file, 11/11 Fastify E2E tests (`2.65s`) |
 
-## Remaining Blockers / Notes
-
-1. **Node.js version**: Currently running `v26.15.0` (no version manager installed). Everything built and passed on `v26.15.0`; if CI/production targets Node 24 LTS, pin via `.nvmrc` / `engines` once confirmed.
-2. **ESLint 10 peer warning**: Non-blocking warning from `eslint-config-next` transitive plugins expecting ESLint `<= 9`. Either wait for upstream updates or pin `eslint` to `9.x` if strict peer checks are required in CI.
-3. **Git repository**: No `.git` repository is initialized in `C:\next\Ai-workspace`. Initialize one when ready to track commits.
-4. **NestJS Observe vs V1.8 observability contract**: `server/src/app.module.ts` retains the default scaffolded `ObserveModule.forRoot(...)` (inactive without keys). `stack/31-active-architecture-contract.md` specifies **Sentry Cloud + OpenTelemetry/Pino + custom owner-only dashboard (no Grafana)**. Decide in V0.1/V0.5 whether to remove `@nestjs/observe` or keep it inactive.
-5. **Cloudflare OpenNext & YugabyteDB Aeon gates**: Neither OpenNext compatibility check nor YugabyteDB Aeon Serverless Postgres / `pgvector` compatibility gate has been run yet (both are required before claiming V0.1 exit gate completion).
-6. **Impeccable root docs**: `PRODUCT.md` and `DESIGN.md` are not yet created at the repository root (required before finalizing V0.2 UI/brand choices per `stack/29-impeccable-design-workflow.md`).
-
-## Commands
-
-```bash
-# Install dependencies (from workspace root)
-pnpm install
-
-# Start frontend (3000) and backend (4000) concurrently
-pnpm dev
-
-# Run checks across workspace
-pnpm typecheck
-pnpm lint
-pnpm build
-pnpm test
-pnpm test:e2e
-```
-
-## Recommended Next V0.1 Steps
-
-1. Initialize Git at `C:\next\Ai-workspace` and make an initial V0.1 Foundation commit (verifying `.gitignore` excludes `.env*`).
-2. Decide on removing or keeping inactive `@nestjs/observe` in `server/`, pinning `eslint` to `9.x`, and pinning Node 24 LTS via `.nvmrc` if required for CI.
-3. Run the V0.1 compatibility gates from `stack/10-implementation-plan.md`:
-   - Cloudflare Workers / OpenNext compatibility test for `client/`.
-   - YugabyteDB Aeon Serverless Postgres + `pgvector` compatibility and quota verification.
-   - Generic two-agent feasibility spike (per `stack/32-external-agent-gateway-byoa.md`).
-4. Set up CI workflow (lint, typecheck, test, build) and Docker ARM64 build verification for `server/`.
-5. Create `PRODUCT.md` and `DESIGN.md` with Impeccable before V0.2 UI work.
-6. Add shared config/types under `packages/*` only when a second consumer appears.
+## Remaining Blockers & Unverified External Integrations
+- **Docker CLI unavailable locally**: `server/Dockerfile` and `docker-compose.yml` could not be built/verified locally (`docker build -f server/Dockerfile .` and `docker compose config` pending on CI/Docker host).
+- **Live YugabyteDB Aeon / Valkey / Kafka / R2 / Queues / Better Auth OAuth**: No external credentials present; connectivity and DB migrations remain pending Phase 02+.
+- **Detailed Phase 01 Report**: See [reports/PHASE-01-FOUNDATION.md](reports/PHASE-01-FOUNDATION.md).

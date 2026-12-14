@@ -1,7 +1,2 @@
-# Founder-only control plane rules
-
-> V1.8 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Close Version features are design references only, not implementation instructions.
-
-Read chapter 23. Single verified platform founder initially; separate from tenant owner and agents. Controlled bootstrap, MFA, recent reauthentication, server checks for every platform API, no role promotion from public signup. No private content access by default, no tokens in dashboard. No shared cache, no indexing. Audit all privileged changes, require reason/confirmation for destructive actions; bounded aggregate queries. Test all forbidden actors and direct endpoint access; recovery is audited. No new staff or paid services without approval.
-
-- Public SaaS does not change founder-only access. Manage versioned plans and quota overrides with audit; financial actions future V1.6 require approval and fresh auth; no default private content access.
+# Rule 11 — Private delegated platform control plane
+Read chapters 23, 44 and rule 29. Single protected owner, separately invited human staff, permission-based access, deny by default. No platform privileges from workspace membership, payment, agent tokens or public registration. Mandatory privileged MFA/step-up, fresh authorization per request, no cached permission after revocation. Owner-only staff grants, global resource ceilings, live-payment approval, emergency platform-wide switches and owner recovery. Do not delegate access to secrets/private chat or raw SQL. Staff access is scoped to assigned targets and permitted actions. Require bounded queries, audit and reason for mutations. Validate direct APIs, sockets, privilege escalation, staff revocation and tenant isolation. No paid services or deployment without approval.

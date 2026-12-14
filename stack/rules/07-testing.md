@@ -1,6 +1,6 @@
 # Testing and release rules
 
-> V1.8 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Close Version features are design references only, not implementation instructions.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 - Define acceptance before coding. Unit + real DB/Redis integration + contract + Playwright E2E as relevant. Test auth, tenant boundaries, retries, duplicates, revoke, reconnect and failure modes.
 - Run lint/typecheck/build; Cloudflare adapter preview, ARM64 deployment smoke and migration rehearsal where applicable. k6 with documented workload and actual reports; no invented capacity.

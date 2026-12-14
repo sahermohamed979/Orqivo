@@ -23,3 +23,6 @@ Added chapter 29 and rule 17; integrated design discovery, three proposed visual
 - Separate future-only scope; active release gates aligned with Notion.
 - BYOA gateway, managed Kafka optional, RAG, browser cache, Sentry, owner dashboard, subscription entitlements.
 - Preserve Impeccable design and prior security details.
+
+## V2.2
+Approved Better Auth, Google, passkeys, OAuth client token rotation, layered no-Arcjet protection, explicit realtime limits. Added chapters 41–42, rules 26–27 and diagrams 13–14. Documentation only; no runtime activation.

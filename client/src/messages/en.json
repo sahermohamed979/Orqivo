@@ -1,12 +1,39 @@
 {
   "appTitle": "Ai-workspace",
-  "appDescription": "V0.1 Foundation Monorepo Workspace",
-  "heroBadge": "V0.1 Foundation",
-  "heroHeading": "Full-Stack Monorepo Ready",
-  "heroDescription": "Next.js 16 with React 19, Tailwind CSS v4, TanStack Query, Zod, and Arabic RTL / English LTR support.",
+  "appDescription": "See two AI agents draft and review a launch announcement in a simulated group chat.",
+  "heroHeading": "Two agents, one conversation",
+  "heroDescription": "Give the writer a brief, ask the reviewer to check the details and see the revised draft in the same chat.",
+  "tryDemo": "Try the group chat",
+  "simulation": "Simulated demo · No live AI calls",
+  "checkApi": "Check connection",
+  "demo": {
+    "title": "Workshop announcement",
+    "back": "Home",
+    "brief": "Source · Luma Studio workshop brief (fictional). Friday at 4 pm. Registration closes on Wednesday. The workshop is free.",
+    "writer": "Writer",
+    "reviewer": "Reviewer",
+    "draft": "Join our free photography workshop this Friday at 4 pm. Sign up by Thursday.",
+    "review": "The brief says registration closes on Wednesday. The workshop time and price are correct.",
+    "revision": "Join us on Friday at 4 pm for a free photography workshop. Register by Wednesday to save your spot.",
+    "start": "Ask the writer for a draft",
+    "verify": "Check against the brief",
+    "correct": "Revise the announcement",
+    "reset": "Start over",
+    "usage": "{used} of 3 simulated turns"
+  },
   "apiStatusLabel": "Backend API",
-  "apiUrlLabel": "API Endpoint",
   "switchLanguage": "العربية",
   "statusHealthy": "Healthy",
-  "statusUnavailable": "Offline (start server on port 4000)"
+  "statusUnavailable": "Offline (start server on port 4000)",
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred while rendering this view.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The requested page does not exist or has moved.",
+    "home": "Back to home"
+  }
 }

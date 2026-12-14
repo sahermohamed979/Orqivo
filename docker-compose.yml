@@ -1,0 +1,53 @@
+# AI Agents Workspace — Single-node AWS EC2 ARM64 Docker Compose (V2.2 Phase 01)
+# Note: External managed services ONLY (YugabyteDB Aeon, Aiven Valkey/Kafka, Cloudflare R2/Queues).
+# Do NOT add local DB, Valkey, Kafka, local LLM, or Grafana containers on this EC2 instance.
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: ai-workspace-server
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    ports:
+      # Bind only to loopback; Cloudflare Tunnel proxies traffic to 127.0.0.1:4000
+      - "127.0.0.1:4000:4000"
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      HOST: 0.0.0.0
+      PORT: 4000
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://localhost:3000}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+      MAX_HTTP_RPS: ${MAX_HTTP_RPS:-50}
+      MAX_IN_FLIGHT_HTTP: ${MAX_IN_FLIGHT_HTTP:-25}
+      HTTP_BODY_LIMIT_BYTES: ${HTTP_BODY_LIMIT_BYTES:-1048576}
+      HTTP_TIMEOUT_MS: ${HTTP_TIMEOUT_MS:-15000}
+      SHUTDOWN_TIMEOUT_MS: ${SHUTDOWN_TIMEOUT_MS:-15000}
+      GLOBAL_MAX_CONCURRENT_TASKS: ${GLOBAL_MAX_CONCURRENT_TASKS:-2}
+      GLOBAL_LIVE_STORAGE_BUDGET_MIB: ${GLOBAL_LIVE_STORAGE_BUDGET_MIB:-5722}
+      DATABASE_REQUIRED: ${DATABASE_REQUIRED:-false}
+      DATABASE_URL: ${DATABASE_URL:-}
+      DB_POOL_MAX: ${DB_POOL_MAX:-3}
+      OTEL_ENABLED: ${OTEL_ENABLED:-false}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      ORACLE_ENABLED: "false"
+      KAFKA_ENABLED: "false"
+      LIVE_PAYMENTS_ENABLED: "false"
+    mem_limit: 600m
+    cpus: "1.5"
+    stop_grace_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health/live').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

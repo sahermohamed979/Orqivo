@@ -1,0 +1,17 @@
+**/node_modules
+**/.next
+**/.open-next
+**/.wrangler
+**/.turbo
+**/dist
+**/coverage
+**/test-results
+**/.git
+.env
+.env.*
+!.env.example
+stack/
+eraser/
+reports/
+close/
+*.log

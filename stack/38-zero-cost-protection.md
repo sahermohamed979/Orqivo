@@ -13,3 +13,5 @@ Target $0 recurring infrastructure spend, not guarantee. AWS Free Plan/credits t
 | Monitoring/CI | sampled/redacted bounded telemetry and builds | current free allowance |
 
 Reserve capacity for accepted jobs, backup and essential ops; meter provider overhead and other account projects. At 70% warn/reduce optional, 85% pause discretionary work, at actual safe admission ceiling reject new resource work; numbers configurable by measurement. If usage stale/unknown, stop new spend-prone work, allow authorized export/delete/recovery where budget permits. Hard transactional application quotas are not provider billing caps. Record current provider console limits, region, plan, date and account verification evidence before activation. Plan AWS migration before expiry but Oracle stays off until separately approved; pause safely if no free compute remains.
+
+Chapter 43: public landing/static demo avoid origin traffic, model calls and job creation. Include public assets/Worker requests and demo traffic in verified Cloudflare budgets. No spend guarantee; pause optional live activity before budget exhaustion; no automatic paid upgrade.

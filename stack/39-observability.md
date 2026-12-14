@@ -1,5 +1,5 @@
 # 39 — Lightweight observability and overload protection
-Use Pino structured JSON, OpenTelemetry metrics/traces with bounded sampling; optional verified Sentry free, no local Grafana/Prometheus stack on small VM. Never send secrets, prompts, customer messages or private files to telemetry. Cap logs 7 days or 100 MiB initially; metric cardinality bounded, aggregate by service, no per-message labels. Owner-only metrics and audited operational controls.
+Use Pino structured JSON, OpenTelemetry metrics/traces with bounded sampling; optional verified Sentry free, no local Grafana/Prometheus stack on small VM. Never send secrets, prompts, customer messages or private files to telemetry. Cap logs 7 days or 100 MiB initially; metric cardinality bounded, aggregate by service, no per-message labels. Permission-scoped metrics and audited operational controls.
 
 Measure RPS, p50/p95/p99, accepted/rejected, CPU and credits, process/host memory, disk, event loop lag, DB pool wait/saturation/query time, cache hit/evictions, Kafka lag/bytes, queue age/depth, socket count and buffers, agent active tasks, storage and actual provider budgets. Health endpoints: liveness process only, readiness core dependencies and admission state; noncritical Kafka/Valkey loss is degraded, not core readiness failure. Expose no credentials or internal details publicly.
 

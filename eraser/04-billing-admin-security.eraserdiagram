@@ -1,19 +1,21 @@
-// AI Agents Workspace V1.9 — AWS Only / proposed baseline
+// AI Agents Workspace V2.2 — AWS Only / proposed baseline
 colorMode pastel
 styleMode plain
 typeface clean
 direction right
 Users [color: blue] {
   Member [icon: user, label: "Workspace user"]
-  Owner [icon: user, label: "Platform owner only"]
+  Owner [icon: user, label: "Protected platform owner"]
+  Staff [icon: users, label: "Invited Co-admin / Secretary / Support"]
   Pricing [icon: react, label: "Pricing / usage / subscription UI"]
   Dashboard [icon: react, label: "Custom Next.js dashboard / shadcn / Recharts"]
 }
 Core [icon: aws-ec2, color: blue] {
-  Auth [icon: lock, label: "Session / tenant ACL / owner guard"]
+  Auth [icon: lock, label: "Better Auth / Google / passkeys / tenant ACL"]
+  StaffGuard [icon: shield, label: "Staff permission / target scope / MFA"]
   Plans [icon: credit-card, label: "Free / Pro / Business / versioned plans"]
   Guard [icon: shield, label: "Global admission / resource protection"]
-  Quotas [icon: shield, label: "Atomic usage reservations / reconcile"]
+  Quotas [icon: shield, label: "Atomic customer / workspace / agent reservations"]
   API [icon: node-js, label: "Chat / agents / tasks / RAG API"]
   Admin [icon: settings, label: "Admin API / feature flags / audit"]
   Monitor [icon: opentelemetry, label: "Aggregated service metrics / Pino"]
@@ -29,9 +31,9 @@ External [color: green] {
   Payment [icon: credit-card, color: gray, label: "Sandbox adapter / live OFF"]
 }
 Member > Pricing > Auth
-Owner > Dashboard > Auth
+Owner, Staff > Dashboard > Auth
 Auth > Plans
-Auth > Admin: Owner check
+Auth > StaffGuard > Admin: Permission and target check
 Plans <> DB
 Plans > Quotas
 Quotas <> DB: Atomic reservations

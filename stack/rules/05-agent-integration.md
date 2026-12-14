@@ -1,6 +1,6 @@
 # Agent integration rules
 
-> V1.8 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Close Version features are design references only, not implementation instructions.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 - Generic REST contract first; MCP/CLI/SDK call same use cases. Provider-specific adapters only for documented supported features. No scraping or bypassing provider restrictions.
 - Distinguish paired, last-seen, trigger-capable and tested unattended. MCP tools alone cannot wake an agent. No unsupported provider badge.

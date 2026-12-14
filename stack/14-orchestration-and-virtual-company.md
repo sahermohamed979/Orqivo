@@ -1,6 +1,6 @@
 # 14 — Agent orchestration and virtual companies
 
-> V1.9 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–40 define current scope.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 
 ## Design
@@ -27,5 +27,5 @@ Basic agent profile begins V0.2, scoped retrieval, basic memory and grounding V0
 ## Evidence-aware orchestration
 Agent role is not authorization. Assemble approved profile, memory, sources and task context per chapters 20–22; enforce per-group trigger and maximum turns. Do not let an agent's unsupported claim become trusted memory or downstream task truth. Strict results held pending validation/review; verified action completion requires execution receipt. Owner global pause separate from tenant controls.
 
-## V1.9 orchestration limits
+## V2.2 orchestration limits
 Reserve per-interaction turn budget, delegation depth, workspace/global concurrency and execution budget BEFORE dispatch. Use mention/capability routing, causal IDs, repeated-chain detection, cancellation and explicit stop conditions. Do not let every agent reply to every message. See 33–36.

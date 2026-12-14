@@ -1,5 +1,5 @@
-# V1.9 — Eraser editable diagrams
-Open https://app.eraser.io/ → canvas → Diagram as Code → Cloud Architecture. Paste one `.eraserdiagram` at a time. All 12 files are editable source, not rendered images. Current AWS-only topology; future Close diagrams separate. Generic icons may need substitution in Eraser. Syntax/structural checks locally; no Eraser render or publication verified.
+# V2.2 — Eraser editable diagrams
+Open https://app.eraser.io/ → canvas → Diagram as Code → Cloud Architecture. Paste one `.eraserdiagram` at a time. All 18 files are editable source, not rendered images. Current AWS-only topology; future Close diagrams separate. Generic icons may need substitution in Eraser. Syntax/structural checks locally; no Eraser render or publication verified.
 
 - 01-system-overview.eraserdiagram
 - 02-rag-memory.eraserdiagram
@@ -14,4 +14,19 @@ Open https://app.eraser.io/ → canvas → Diagram as Code → Cloud Architectur
 - 11-failure-recovery.eraserdiagram
 - 12-infrastructure-cost-control.eraserdiagram
 
-Chapter 31 and chapters 33–40 are authoritative for semantics, limits and activation gates. Kafka/Valkey runtime after verification; live payments, Oracle and Kubernetes runtime off.
+Chapter 31 and chapters 33–44 are authoritative for semantics, limits and activation gates. Kafka/Valkey runtime after verification; live payments, Oracle and Kubernetes runtime off.
+
+- 13-authentication-and-passkeys.eraserdiagram
+- 14-layered-security-and-realtime.eraserdiagram
+
+Chapters 41–42 bind authentication and security semantics. No Arcjet; CrowdSec optional.
+
+- 15-public-portfolio-isolation.eraserdiagram
+- 16-balanced-launch-and-degradation.eraserdiagram
+
+Chapter 43 and rule 28 bind V2.2 launch semantics. Demo is local simulation, never live AI.
+
+- 17-platform-staff-rbac.eraserdiagram
+- 18-hierarchical-quota-enforcement.eraserdiagram
+
+Chapter 44 and rule 29 bind delegated access and quota precedence.

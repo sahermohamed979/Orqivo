@@ -1,0 +1,37 @@
+asyncapi: 3.0.0
+info:
+  title: AI Agents Workspace — Event Contracts (V2.2 Phase 01 Baseline)
+  version: 0.1.0
+  description: >
+    AsyncAPI specification for planned Socket.IO realtime room events and optional
+    noncritical Aiven Kafka domain streams (KAFKA_ENABLED=false in Phase 01).
+    Authored directly without @asyncapi/cli to preserve zero-vulnerability baseline.
+
+defaultContentType: application/json
+
+servers:
+  kafka-aiven:
+    host: "{kafkaBroker}"
+    protocol: kafka-secure
+    description: Optional Aiven Kafka Free stream (noncritical, disabled until Phase 03 gate)
+  socketio-tunnel:
+    host: "{apiHost}"
+    protocol: wss
+    description: Socket.IO gateway behind Cloudflare Tunnel (activated in Phase 02+)
+
+channels:
+  chat.events:
+    address: chat.events
+    description: Noncritical domain stream for persisted group messages (DB outbox is authoritative)
+  agent.events:
+    address: agent.events
+    description: Agent presence, capability, and pairing lifecycle notifications
+  task.events:
+    address: task.events
+    description: Bounded task execution lifecycle events
+  workspace.events:
+    address: workspace.events
+    description: Workspace membership, entitlement, and quota revision events
+  system.events:
+    address: system.events
+    description: System pressure state transitions and operational alerts

@@ -1,6 +1,6 @@
 # 05 — Realtime events, queues and scheduling
 
-> V1.9 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–40 define current scope.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 
 ## Event pipeline
@@ -43,3 +43,6 @@ Track oldest pending outbox age, queue age/size, attempts, stalled jobs, dead le
 
 ## New event families
 MemoryProposed/Published/Revoked/Deleted, ResultNeedsReview/Verified, EvidenceInvalidated, RoomMemberChanged, DeviceRevoked; immutable outbox, minimized payload, authorization on replay and delivery. Group read marker/receipt semantics per chapter 24; no fabricated presence. Owner rollups async, not broadcast to tenants. Keep per-agent and per-tenant budgets; no separate worker per agent/device.
+
+## V2.2 binding security and identity
+Chapters 41 and 42 are mandatory from V0.1: Better Auth + Google + enrolled passkeys, database sessions and scoped OAuth refresh rotation where supported; Cloudflare WAF/Turnstile/Tunnel, NestJS Throttler, bounded local + Aiven Valkey counters, Fastify Helmet and Zod. Explicit auth-route/Socket.IO/MCP/webhook/worker guards, durable quotas and revocation. Arcjet/Clerk/NextAuth not active; CrowdSec optional after profiling. Preserve AWS, approved external services and existing deferred scope. Test before claiming production readiness.

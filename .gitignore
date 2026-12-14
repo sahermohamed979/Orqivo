@@ -1,16 +1,20 @@
 # Dependencies
 node_modules/
 .pnpm-store/
-
+stack/
+eraser/
+reports/
+.START-HERE.md
 # Next.js
 .next/
 out/
 next-env.d.ts
-
+.AGENTS.md
 # NestJS / Build
 dist/
 build/
 *.tsbuildinfo
+server/src/generated/
 
 # Turborepo
 .turbo/

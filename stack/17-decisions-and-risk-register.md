@@ -1,6 +1,6 @@
 # 17 — Decisions and risk register
 
-> V1.9 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–40 define current scope.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 
 ## Accepted decisions
@@ -49,4 +49,4 @@ Owner-managed profiles and scoped knowledge are product requirements. PostgreSQL
 Open ADRs: Tauri vs alternative after Windows spike; embedding model and provider; founder auth/recovery; optional entailment evaluator; desktop cache encryption/auth callback. These are proposed choices, not implemented or verified.
 
 ## Revision 1.3 decisions and risks
-Approved direction: public SaaS with private tenant data, founder-only dashboard, Agents-first icon rail and Groups, Light/Dark/System. Proposed: default System, workspace-based entitlements, Free/Pro/Business plans and V0.1–0.5 subscription milestone. Unresolved: brand, free quota values, signup capacity, price/currency, business/payment provider eligibility, tax/refund policy, signing and deployment costs. Risks: quota races, abuse spikes, theme cache leaks, paid entitlement drift and unsupported provider markets. Owners: engineering validates isolation/counters/capacity; founder approves pricing/provider/spend and launch policies. No paid launch until reconciled tests and explicit approval.
+Approved direction: public SaaS with private tenant data, private delegated dashboard, Agents-first icon rail and Groups, Light/Dark/System. Proposed: default System, workspace-based entitlements, Free/Pro/Business plans and V0.1–0.5 subscription milestone. Unresolved: brand, free quota values, signup capacity, price/currency, business/payment provider eligibility, tax/refund policy, signing and deployment costs. Risks: quota races, abuse spikes, theme cache leaks, paid entitlement drift and unsupported provider markets. Owners: engineering validates isolation/counters/capacity; founder approves pricing/provider/spend and launch policies. No paid launch until reconciled tests and explicit approval.

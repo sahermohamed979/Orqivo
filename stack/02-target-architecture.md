@@ -1,6 +1,6 @@
 # 02 — Target architecture and technology stack
 
-> V1.9 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–40 define current scope.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 
 ## Architecture decisions
@@ -98,4 +98,7 @@ Chapter 20 adds agent-profiles, knowledge, retrieval and later memory modules to
 Nest modules memory, grounding/evidence, platform-operations, group membership/preferences and device sessions; keep within modular monolith, shared workers, no new mandatory service. Evidence/knowledge retrieval and approved memories use PostgreSQL/pgvector and same auth. Founder console is private Next.js route, separate authorization. Web stays Cloudflare Workers; Windows Tauri client (V1.5) uses same API and realtime; shared packages api-client/chat-core/ui/contracts/i18n (browser-safe only). No duplicate backend or paid model provider. See chapters 21–25.
 
 ## Public SaaS and client shell
-Public users and private workspaces with a separate founder-only control plane. NestJS owns entitlements and metering across every transport; subscription enforcement V0.1–0.2; sandbox payment interface V0.5, live checkout closed. Chapters 26–27 define agent-first rail, Light/Dark/System, public onboarding, quotas and payment boundary. No extra service is required at launch; use modules and shared worker pool.
+Public users and private workspaces with a separate delegated platform control plane. NestJS owns entitlements and metering across every transport; subscription enforcement V0.1–0.2; sandbox payment interface V0.5, live checkout closed. Chapters 26–27 define agent-first rail, Light/Dark/System, public onboarding, quotas and payment boundary. No extra service is required at launch; use modules and shared worker pool.
+
+## V2.2 binding security and identity
+Chapters 41 and 42 are mandatory from V0.1: Better Auth + Google + enrolled passkeys, database sessions and scoped OAuth refresh rotation where supported; Cloudflare WAF/Turnstile/Tunnel, NestJS Throttler, bounded local + Aiven Valkey counters, Fastify Helmet and Zod. Explicit auth-route/Socket.IO/MCP/webhook/worker guards, durable quotas and revocation. Arcjet/Clerk/NextAuth not active; CrowdSec optional after profiling. Preserve AWS, approved external services and existing deferred scope. Test before claiming production readiness.

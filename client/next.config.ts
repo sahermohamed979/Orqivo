@@ -4,8 +4,20 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Keep the OpenNext prerender cache read-only. Private routes also require
+  // dynamic rendering and authorization when their handlers are added.
+  async headers() {
+    const headers = [
+      { key: "Cache-Control", value: "private, no-store" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    ];
+    return [
+      "/api/:path*",
+      "/mcp/:path*",
+      "/socket.io/:path*",
+      "/:locale(en|ar)/:area(app|owner|auth)/:path*",
+    ].map((source) => ({ source, headers }));
+  },
   turbopack: {
     rules: {
       "*.css": {

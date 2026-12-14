@@ -1,0 +1,16 @@
+// Prisma 7 schema for AI Agents Workspace (V2.2 Phase 01 Foundation)
+// Target database: YugabyteDB Aeon Serverless Postgres (after compatibility gate).
+//
+// Phase 01 conventions:
+// - Keep business and Better Auth models out until Phase 02+ schema gate.
+// - Use expand/contract migrations via a single migrator; never `db push` in prod.
+// - Avoid PostgreSQL features unsupported on YugabyteDB until verified in staging.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

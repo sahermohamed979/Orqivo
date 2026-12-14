@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ApiStatusBadge } from "@/components/features/health/api-status-badge";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
-import { clientEnv } from "@/lib/schemes/env.schema";
+import { Link } from "@/i18n/navigation";
 
 export default async function HomePage({
   params,
@@ -17,10 +17,10 @@ export default async function HomePage({
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 px-6 py-16 dark:bg-black">
-      <main className="w-full max-w-2xl rounded-2xl border border-black/10 bg-white p-8 shadow-sm dark:border-white/15 dark:bg-zinc-950 sm:p-10">
+      <main className="w-full max-w-2xl rounded-2xl border border-border bg-background p-6 sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <span className="inline-flex items-center rounded-full bg-black/5 px-3 py-1 text-xs font-semibold uppercase tracking-wide dark:bg-white/10">
-            {t("heroBadge")}
+          <span className="font-semibold" dir="ltr">
+            {t("appTitle")}
           </span>
           <LocaleSwitcher />
         </div>
@@ -34,15 +34,13 @@ export default async function HomePage({
           </p>
         </div>
 
-        <div className="mt-8 flex flex-col gap-3 border-t border-black/10 pt-6 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
-          <ApiStatusBadge />
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            {t("apiUrlLabel")}:{" "}
-            <code className="rounded bg-black/5 px-1.5 py-0.5 font-mono dark:bg-white/10">
-              {clientEnv.NEXT_PUBLIC_API_URL}
-            </code>
-          </p>
+        <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-border pt-6">
+          <Link href="/demo" prefetch={false} className="rounded-lg bg-foreground px-5 py-3 font-medium text-background hover:opacity-85">
+            {t("tryDemo")}
+          </Link>
+          <p className="text-sm text-muted-foreground">{t("simulation")}</p>
         </div>
+        {process.env.NODE_ENV === "development" && <ApiStatusBadge />}
       </main>
     </div>
   );

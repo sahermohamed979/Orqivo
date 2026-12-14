@@ -1,6 +1,6 @@
 # 27 — Public SaaS, entitlements and active subscriptions
 
-> V1.9 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–40 define current scope.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 
 ## Product decision
@@ -28,3 +28,6 @@ Public SEO site: landing, features, docs, pricing (free/current truthful terms, 
 
 ## Public release gate
 Signup abuse and email enumeration tests; membership/tenant isolation (including invited and multiple-workspace users); entitlement checks on all transports and workers; concurrent quota race and retry replay tests; user-visible clear quota behavior; capacity and cost alert tests; account export/deletion; founder access denial for all other principals; tested recovery and incident procedures. Free hosting is an initial constraint, not a guaranteed commercial SLA. Review current hosting terms/limits, identity-provider limits, payment costs, privacy/terms and sustainable capacity before public or paid launch. Do not provision paid resources or advertise actual prices without founder approval.
+
+## V2.2 binding staff and quota policy
+Read chapter 44 and rule 29. Explicit owner-invited platform staff (Co-Admin, Secretary, Support, custom roles) with permission and target scope; owner-only nondelegable controls. No private content access by default. Implement owner bootstrap and staff authorization foundation in V0.1, staff invitations and hierarchical customer/workspace/agent quota enforcement in V0.2, complete private dashboard in V0.5. Durable atomic aggregate caps at all scopes; no bypass of plan, global safety or provider budgets. Preserve chapter 43 launch limits and public demo isolation. Chapter 44 supersedes any earlier staff access restriction or workspace-only quota assumption.

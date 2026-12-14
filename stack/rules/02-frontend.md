@@ -1,6 +1,6 @@
 # Frontend / Next.js / SEO rules
 
-> V1.8 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Close Version features are design references only, not implementation instructions.
+> V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 - Next.js App Router on Cloudflare Workers via OpenNext. Verify adapter runtime support and preview; do not substitute frameworks or use unsupported Node features.
 - Server Components and server-side initial fetch first; client only when genuinely interactive. Keep credentials server-only; Nest owns domain logic. Narrow proxy Route Handlers only when needed, Server Actions when appropriate and supported.
