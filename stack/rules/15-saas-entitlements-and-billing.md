@@ -1,0 +1,5 @@
+# Public SaaS and monetization rules
+
+> V1.8 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Close Version features are design references only, not implementation instructions.
+
+Read chapter 27. Public signup with private workspaces, verified identity, abuse controls and distinct founder/tenant roles. Authorize every action independently of plan entitlement. Configurable versioned plans, server-side quotas across REST/MCP/socket/worker, atomic reservations, idempotent metering and reconciliation; never trust client prices or usage. Free MVP only, no live payments or paid provider without approval. Proposed V1.6 monetization uses hosted checkout and verified idempotent webhooks; do not store card data or grant access from redirect. Preserve access to export/delete and avoid destructive downgrades. Test concurrent quota, replay, tenant isolation and billing state. No invented prices, SLA, tax or legal compliance claims.

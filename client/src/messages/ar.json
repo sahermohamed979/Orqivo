@@ -1,0 +1,12 @@
+{
+  "appTitle": "Ai-workspace",
+  "appDescription": "بنية مشروع Monorepo الأساسية للإصدار V0.1",
+  "heroBadge": "الأساس V0.1",
+  "heroHeading": "بيئة العمل المتكاملة جاهزة",
+  "heroDescription": "تطبيق Next.js 16 مع React 19 وTailwind CSS v4 وTanStack Query وZod ودعم العربية من اليمين إلى اليسار والإنجليزية من اليسار إلى اليمين.",
+  "apiStatusLabel": "واجهة الخادم البرمجية",
+  "apiUrlLabel": "عنوان الخادم",
+  "switchLanguage": "English",
+  "statusHealthy": "متصل",
+  "statusUnavailable": "غير متصل (شغّل الخادم على المنفذ 4000)"
+}

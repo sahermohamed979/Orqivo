@@ -1,0 +1,11 @@
+# Plan version / entitlement decision
+- Plan ID/version, effective date, status:
+- Audience / workspace ownership:
+- Features and meter definitions (unit/window/limit):
+- Global safety caps and fair-use policy:
+- Downgrade / grace / data retention / export behavior:
+- Cost estimate and measured capacity evidence:
+- Pricing/currency/tax/refund decisions (unapproved until signed off):
+- Provider compatibility, webhook and reconciliation tests (future):
+- Security/tenant isolation tests and rollback:
+- Owner approval and date:

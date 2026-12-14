@@ -1,0 +1,31 @@
+// AI Agents Workspace V1.9 — editable Eraser cloud architecture source
+colorMode pastel
+styleMode plain
+typeface clean
+direction right
+Sources [color: green] {
+ AWS [icon: aws-ec2, label: "EC2 / credits / EBS / transfer"]
+ Workers [icon: cloudflare, label: "Workers / 70k invocations/day target"]
+ Queue [icon: cloudflare, label: "Queues / 7k ops/day target"]
+ R2 [icon: cloudflare, label: "R2 / 8 GB aggregate target"]
+ DB [icon: postgres, label: "Aeon / 5 GiB soft / 10 GiB cap"]
+ Valkey [icon: database, label: "Valkey / 70% verified maxmemory"]
+ Kafka [icon: kafka, label: "Kafka / 175 KiB/s each direction target"]
+}
+Control [color: blue] {
+ Meter [icon: bar-chart, label: "Actual account usage / reserved units"]
+ Budget [icon: shield, label: "Hard application admission / no paid upgrades"]
+ Warn [icon: alert-triangle, label: "Warn / degrade / reject new optional work"]
+ Owner [icon: user, label: "Owner dashboard / audited pause"]
+}
+API [icon: node-js, color: blue, label: "Admission / quotas / bounded jobs"]
+AWS, Workers, Queue, R2, DB, Valkey, Kafka > Meter: Verified metrics / overhead
+Meter > Budget > Warn
+Budget > API: Global ceilings override tiers
+Warn > API: Preserve essential capacity
+Meter > Owner
+Owner > Budget: Audited limits / no automatic spend
+legend {
+ [color: green, label: "Provisional budgets, verify actual account limits"]
+ [color: blue, label: "App protection is not a billing guarantee"]
+}

@@ -1,0 +1,34 @@
+// AI Agents Workspace V1.9 — editable Eraser cloud architecture source
+colorMode pastel
+styleMode plain
+typeface clean
+direction right
+Clients [color: blue] {
+ Human [icon: users, label: "Humans / browser"]
+ Agent [icon: bot, label: "BYOA / MCP / SDK"]
+}
+Edge [icon: cloudflare, color: orange] {
+ WAF [icon: shield, label: "Coarse IP / bot limits"]
+ Tunnel [icon: cloudflare, label: "Direct API / WSS Tunnel"]
+}
+AWS [icon: aws-ec2, color: blue] {
+ Auth [icon: lock, label: "Tenant auth / RBAC"]
+ Rate [icon: shield, label: "Weighted rate / bounded in-flight"]
+ Quota [icon: shield, label: "Atomic plan / tenant reservations"]
+ Global [icon: cpu, label: "Global admission / budget / fairness"]
+ Chat [icon: socket-io, label: "Durable chat / bounded fan-out"]
+ Jobs [icon: cpu, label: "Bounded async workers"]
+ Reject [icon: alert-triangle, label: "429 / 503 / Retry-After"]
+ Metrics [icon: bar-chart, label: "CPU / RAM / lag / queue age"]
+}
+DB [icon: postgres, color: green, label: "Aeon / durable quota / task state"]
+Queue [icon: cloudflare, color: green, label: "Cloudflare Queues / bounded IDs"]
+Human, Agent > WAF > Tunnel > Auth > Rate > Quota > Global
+Quota <> DB: Reserve atomically
+Global > Chat: Essential within limits
+Global > Jobs: Only with capacity
+Global > Reject: Quota or overload
+Jobs <> Queue
+Chat <> DB: Commit then ACK
+Jobs <> DB: Lease / outcome
+Metrics > Global: Hysteresis / load shedding

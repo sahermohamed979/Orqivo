@@ -1,0 +1,31 @@
+// AI Agents Workspace V1.9 — editable Eraser cloud architecture source
+colorMode pastel
+styleMode plain
+typeface clean
+direction right
+Actors [color: blue] {
+ User [icon: user, label: "Workspace owner"]
+ Owner [icon: lock, label: "Platform owner / fresh auth"]
+}
+Core [icon: aws-ec2, color: blue] {
+ Auth [icon: lock, label: "Tenant RBAC / separate owner guard"]
+ Plans [icon: credit-card, label: "Free / Pro / Business / immutable versions"]
+ State [icon: settings, label: "Active / past due / cancel / expire"]
+ Reserve [icon: shield, label: "Atomic quota reserve / global cap"]
+ Work [icon: cpu, label: "Accepted API / agent task"]
+ Finalize [icon: database, label: "Finalize usage / reconcile fenced leases"]
+ Webhook [icon: lock, label: "Sandbox signature / dedup / reconcile"]
+}
+DB [icon: postgres, color: green, label: "Subscriptions / ledger / invoices / audit"]
+Sandbox [icon: credit-card, color: gray, label: "Provider-neutral sandbox / live OFF"]
+User, Owner > Auth
+Auth > Plans: Authorized view or edit
+Owner > State: Audited manual activation
+Plans > State
+State <> DB
+Auth > Reserve: Before work
+Reserve <> DB: Atomic limits
+Reserve > Work > Finalize
+Finalize > DB: Idempotent ledger
+Sandbox --> Webhook > State: Verified provider state
+State > Plans: Effective plan version

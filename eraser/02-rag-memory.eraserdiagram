@@ -1,0 +1,65 @@
+// AI Agents Workspace V1.9 — AWS Only / proposed baseline
+colorMode pastel
+styleMode plain
+typeface clean
+direction right
+RAG Budget [icon: shield, label: "Atomic ingestion / token / storage caps"]
+Bounded Worker [icon: cpu, label: "Separate bounded ingestion / batch embeddings"]
+Ingestion [color: orange] {
+  Upload [icon: file, label: "Knowledge base / authorized files"]
+  Browser [icon: react, label: "PDF.js / hash / client extraction"]
+  Reserve [icon: lock, label: "API permission / quota reservation"]
+  Storage [icon: cloudflare, label: "Private R2 / source and extracted text"]
+  Finalize [icon: shield, label: "Verify object / quarantine / validate text"]
+  Jobs [icon: cloudflare, label: "Queues / ingestion task ID"]
+  Chunk [icon: cpu, label: "RAG worker / dedup / split / version"]
+  Embedding [icon: openai, label: "External embedding API / BYOK"]
+  Index [icon: postgres, label: "YugabyteDB / pgvector* / workspace ACL"]
+}
+Retrieval [color: blue] {
+  Question [icon: message-circle, label: "User or authorized agent query"]
+  Scope [icon: lock, label: "User + agent + workspace ACL"]
+  QEmbed [icon: cpu, label: "Query embedding / matching model"]
+  Search [icon: search, label: "Hybrid search / vector + keyword*"]
+  Rank [icon: filter, label: "Top 3-5 chunks / rank / token budget"]
+  Context [icon: file-text, label: "Source IDs / untrusted context / citations"]
+  Orchestrator [icon: cpu, label: "Agent orchestrator / bounded turns"]
+  Model [icon: anthropic, label: "Selected LLM via BYOK"]
+  Answer [icon: message-circle, label: "Answer with source references"]
+}
+Memory [color: green] {
+  Short [icon: clock, label: "Short term / context window"]
+  Long [icon: database, label: "Long term / approved compact facts"]
+  Semantic [icon: search, label: "Semantic / RAG"]
+  Episode [icon: database, label: "Episodic / task outcomes"]
+  Temp [icon: database, label: "Temporary / TTL Redis"]
+  Shared [icon: users, label: "Shared workspace knowledge"]
+}
+Upload > Browser > Reserve
+Reserve > Storage: Signed upload
+Storage > Finalize
+Finalize --> Jobs: Durable task and outbox
+Jobs --> RAG Budget: Recheck quota before work
+RAG Budget > Bounded Worker: Admit only within quota
+Bounded Worker > Chunk: Fenced lease / bounded processing
+Chunk > Embedding > Index
+Chunk > Storage: Chunk text if externalized
+Question > Scope > QEmbed > Search
+Scope > Search: Enforce ACL before retrieval
+Index <> Search: Tenant-filtered candidates
+Search > Rank > Context > Orchestrator > Model > Answer
+Storage > Context: Fetch only permitted selected text
+Short > Orchestrator
+Long > Orchestrator
+Episode > Orchestrator
+Semantic > Search
+Shared > Search
+Temp <> Orchestrator
+Index <> Semantic
+Index <> Long
+Index <> Episode
+legend {
+ [color: green, label: "Bounded memory, never duplicate full transcripts"]
+ [color: orange, label: "Ingestion: delete and reindex on changes"]
+ [color: blue, label: "Retrieval: ACL and token limits"]
+}

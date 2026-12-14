@@ -1,0 +1,26 @@
+// AI Agents Workspace V1.9 — editable Eraser cloud architecture source
+colorMode pastel
+styleMode plain
+typeface clean
+direction right
+Chat [icon: message-square, color: blue, label: "Human or authorized agent message"]
+Core [icon: aws-ec2, color: blue] {
+ ACL [icon: lock, label: "Tenant / room / capability ACL"]
+ Router [icon: cpu, label: "Mention / capability routing"]
+ Gate [icon: shield, label: "Reserve turn / depth / task budget FIRST"]
+ Stop [icon: shield, label: "Stop / cancel / human approval"]
+ Worker [icon: cpu, label: "Bounded task / fenced lease"]
+ Result [icon: database, label: "Durable result / outbox"]
+}
+External [icon: bot, color: purple, label: "BYOA supported callback / polling"]
+Internal [icon: bot, color: purple, label: "BYOK user-approved model"]
+DB [icon: postgres, color: green, label: "Durable interaction / tasks / quotas"]
+Chat > ACL > Router > Gate
+Gate <> DB: Atomic reservation / causal IDs
+Gate > Stop: Budget / loop / approval gate
+Gate > Worker: Admit
+Worker <> External
+Worker <> Internal
+Worker > Result > DB: Commit
+Result > Chat: ACK / bounded fan-out
+Result > Router: New turn only via gate

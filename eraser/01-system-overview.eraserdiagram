@@ -1,0 +1,124 @@
+// AI Agents Workspace V1.9 AWS Only | Free-first proposed architecture
+// Paste into Eraser Cloud Architecture Diagram editor
+colorMode pastel
+styleMode plain
+typeface clean
+direction right
+Clients [color: blue] {
+  User [icon: users, label: "Workspace members / Owner"]
+  Web [icon: react, label: "Next.js 16 / React 19 / TS"]
+  Local [icon: database, label: "Dexie / IndexedDB / TanStack Query"]
+  BrowserWorkers [icon: cpu, label: "Web Workers / PDF.js / WebP / hashing"]
+}
+Cloudflare Edge [icon: cloudflare, color: orange] {
+  Security [icon: shield, label: "DNS / CDN / WAF / Turnstile"]
+  Front [icon: vercel, label: "OpenNext on Workers"]
+  Gateway [icon: shield, label: "Direct API/WSS route / coarse limits"]
+  KV [icon: database, label: "KV: public config only"]
+  Tunnel [icon: cloudflare, label: "Cloudflare Tunnel"]
+  Cron [icon: clock, label: "Cron triggers"]
+}
+AWS single node [icon: aws-ec2, color: blue, label: "AWS EC2 / 2 vCPU 2 GB proposed / temporary credits"] {
+  Containers [icon: docker, color: blue] {
+    API [icon: node-js, label: "NestJS + Fastify / REST API"]
+    BYOA [icon: network, label: "External agent gateway / REST / MCP / SDK"]
+    Auth [icon: lock, label: "Auth / RBAC / tenant scope"]
+    Admission [icon: shield, label: "Global admission / weighted rate / concurrency"]
+    LRU [icon: database, label: "Bounded local LRU / 64 MiB initial"]
+    Budget [icon: bar-chart, label: "Global budget / overload states"]
+    Chat [icon: socket-io, label: "Socket.IO / message replay"]
+    Billing [icon: credit-card, label: "Plans / entitlements / quotas"]
+    Owner [icon: bar-chart, label: "Owner dashboard APIs"]
+    Outbox [icon: database, label: "Transactional outbox / relay"]
+    Agent [icon: cpu, label: "Agent workers / leases / limits"]
+    RAG [icon: search, label: "RAG ingestion / retrieval"]
+    Telemetry [icon: opentelemetry, label: "OTel / Pino / redacted metrics"]
+  }
+}
+Managed services [color: green] {
+  DB [icon: postgres, label: "YugabyteDB Aeon / Postgres / Prisma / pgvector*"]
+  Redis [icon: database, label: "Aiven Valkey / cache / ephemeral state"]
+  R2 [icon: cloudflare, label: "Private R2 / files / backup staging"]
+  Queue [icon: cloudflare, label: "Cloudflare Queues / DLQ"]
+  Kafka [icon: kafka, label: "Aiven Kafka / gated event stream"]
+  Backup [icon: archive, label: "Independent encrypted backup / restore tests"]
+}
+External AI runtimes [color: purple] {
+  OpenClaw [icon: bot, label: "OpenClaw / candidate"]
+  Coding [icon: code, label: "Codex / Claude Code / other candidates"]
+  Personal [icon: bot, label: "Muse / Instinct / Hyv / Dots (unverified)"]
+  Custom [icon: code, label: "Generic agent SDK / CLI"]
+}
+AI providers BYOK [color: purple] {
+  SDK [icon: vercel, label: "AI SDK / provider adapters / budgets"]
+  OpenAI [icon: openai]
+  Claude [icon: anthropic]
+  Gemini [icon: gemini]
+  Embed [icon: cpu, label: "Embedding API / model version"]
+}
+Operations [color: gray] {
+  Git [icon: github-actions, label: "GitHub Actions / tests / build"]
+  Sentry [icon: sentry, label: "Sentry / error tracking / sampled traces"]
+  Payment [icon: credit-card, label: "Sandbox adapter / live checkout OFF"]
+}
+OpenClaw, Coding, Personal, Custom <> Gateway: Verified REST / MCP / polling only
+User > Web
+Web <> Local: Bounded cache / delta sync
+Web <> BrowserWorkers: Client processing
+Web > Security: HTTPS / WSS
+Security > Front: UI and SEO
+Front <> KV: Public config
+Security > Gateway: Authorized API traffic
+Gateway > Tunnel > API
+Tunnel > Chat: Authenticated WebSocket / event admission
+Chat > Admission: Check every action
+API > Auth: Verify identity and scope
+Auth > Admission: Authorized admission
+Admission <> Billing: Reserve quota
+Admission > Budget: Check global capacity
+Admission > Chat: Authorized messages
+Admission > Agent: Bounded execution
+API <> LRU: Scoped cache
+API <> BYOA: Scoped pairing / task and chat routing
+BYOA <> Auth: Check scopes
+BYOA > Admission: MCP / callbacks / polling
+BYOA <> DB: Registry / inbox / delivery
+BYOA <> Agent: Internal vs external routing
+BYOA <> Redis: Heartbeat TTL
+API > Owner
+API <> DB: Tenant-scoped transactions
+Auth > DB: Roles and memberships
+Billing <> DB: Atomic usage / entitlements
+Chat <> DB: Replay / committed messages
+Chat <> Redis: Presence / optional adapter
+API <> Redis: Cache-aside
+Web <> R2: Presigned direct transfer [color: blue]
+API <> R2: Verify / finalize / authorize
+API > Outbox: Same database transaction
+DB <> Outbox: Durable records
+Outbox --> Queue: Task IDs [color: purple]
+Queue --> Agent: Pull / ack / retry [color: purple]
+Queue --> RAG: Ingestion jobs [color: purple]
+Outbox --> Kafka: Noncritical events [color: purple]
+Kafka --> Owner: Aggregated analytics consumer [color: purple]
+Cron --> API: Idempotent schedule trigger
+Agent <> DB: Tasks / leases / results
+Agent <> RAG: Retrieve permitted context
+RAG <> DB: Metadata / vectors
+RAG <> R2: Files / chunk text
+RAG > Embed: Bounded batches
+Agent <> SDK: Model calls
+SDK > OpenAI, Claude, Gemini
+Telemetry --> Sentry: Redacted sampled telemetry
+Owner > DB: Aggregated metrics
+Owner > Telemetry: Service health
+DB --> Backup: Encrypted export
+R2 --> Backup: Independent copy
+Git --> Containers: Tested ARM image / deploy
+Payment --> Billing: Sandbox signed webhooks [color: gray]
+legend [position: bottom-left] {
+  [connection: >, label: "Synchronous / data path"]
+  [connection: -->, color: purple, label: "Asynchronous / event path"]
+  [color: gray, label: "Operational tooling / disabled paid checkout"]
+  [color: green, label: "External managed services / verify free quotas"]
+}

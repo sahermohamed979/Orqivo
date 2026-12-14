@@ -1,0 +1,6 @@
+# Deferred — Close Version only
+
+> V1.8 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Close Version features are design references only, not implementation instructions.
+
+
+Desktop/Tauri is not in AWS MVP. Do not create a desktop app or native release pipeline. Full future specification is in `02-Close-Version/stack/rules/13-desktop.md` within the delivery package. Shared API contracts may remain portable without native implementation.

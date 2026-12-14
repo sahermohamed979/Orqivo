@@ -1,0 +1,26 @@
+// AI Agents Workspace V1.9 — editable Eraser cloud architecture source
+colorMode pastel
+styleMode plain
+typeface clean
+direction right
+Browser [icon: react, color: blue] {
+ Query [icon: database, label: "TanStack Query / Dexie / bounded recent pages"]
+}
+Edge [icon: cloudflare, color: orange] {
+ CDN [icon: database, label: "Public immutable assets ONLY"]
+ Tunnel [icon: cloudflare, label: "Private API / no shared caching"]
+}
+AWS [icon: aws-ec2, color: blue] {
+ Auth [icon: lock, label: "Revalidate tenant / permission"]
+ LRU [icon: database, label: "Local bounded LRU / scoped keys"]
+ Single [icon: cpu, label: "Single flight / TTL / jitter"]
+}
+Valkey [icon: database, color: green, label: "Aiven Valkey / gated cache"]
+DB [icon: postgres, color: green, label: "Aeon authoritative data"]
+Query > CDN: Public assets
+Query > Tunnel > Auth > LRU
+LRU > Single: Miss
+Single <> Valkey: Scoped lookup
+Single <> DB: Bounded fallback / authoritative read
+DB --> LRU: Invalidate on write or revoke
+Auth --> Query: Purge on logout / tenant switch

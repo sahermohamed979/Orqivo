@@ -1,0 +1,75 @@
+// V1.9 AWS MVP | BYOA: candidates, not confirmed integrations
+colorMode pastel
+styleMode plain
+typeface clean
+direction right
+User clients [color: blue] {
+ Owner [icon: users, label: "Workspace owner / Connect Agent"]
+ Chat [icon: message-square, label: "Group chat / human + internal + external"]
+}
+External runtimes [color: purple] {
+ Custom [icon: code, label: "Generic SDK / CLI (MVP target)"]
+ OpenClaw [icon: bot, label: "OpenClaw / Hermes / OpenCode (candidates)"]
+ Coding [icon: code, label: "Codex / Claude Code / Cursor / Antigravity (candidates)"]
+ Personal [icon: bot, label: "Muse / Instinct / Hyv / Manus / Dots (unverified)"]
+}
+Cloudflare [icon: cloudflare, color: orange] {
+ Edge [icon: shield, label: "WAF / rate limit / gateway / tunnel"]
+}
+AWS EC2 [icon: aws-ec2, color: blue] {
+ Pair [icon: lock, label: "One-use pairing / scoped revocable credential"]
+ Gateway [icon: network, label: "NestJS External Agent Gateway / REST + MCP"]
+ Registry [icon: database, label: "Capability registry / compatibility status"]
+ ACL [icon: shield, label: "Tenant / group / task / knowledge ACL"]
+ Delivery [icon: shield, label: "Adaptive polling / signed callback / delivery quotas"]
+ Inbox [icon: inbox, label: "Durable inbox / cursor / ACK / lease"]
+ Route [icon: cpu, label: "Mention routing / turn-depth / loop limits"]
+ Internal [icon: bot, label: "Internal BYOK agents / AI SDK"]
+ RAG [icon: search, label: "RAG / memory / citations"]
+ Outbox [icon: database, label: "Transactional outbox"]
+ Socket [icon: socket-io, label: "Realtime chat / replay"]
+}
+Managed services [color: green] {
+ DB [icon: postgres, label: "YugabyteDB / durable messages + tasks + registry"]
+ Redis [icon: database, label: "Redis / ephemeral heartbeat"]
+ Queue [icon: cloudflare, label: "Cloudflare Queues / retry / DLQ"]
+ Kafka [icon: kafka, label: "Aiven Kafka / gated events"]
+ Files [icon: cloudflare, label: "R2 / authorized knowledge files"]
+ Sentry [icon: sentry, label: "Redacted monitoring"]
+}
+AI APIs [color: purple] {
+ Model [icon: openai, label: "OpenAI / Anthropic / Gemini / BYOK"]
+}
+Owner > Edge > Pair: Approve scopes
+Pair > DB: Hash credential / one-use exchange
+Custom, OpenClaw, Coding, Personal <> Edge: Official protocol only / polling or supported callback
+Edge <> Gateway: TLS / auth
+Gateway <> Registry: Capabilities
+Registry <> DB
+Gateway <> ACL: Recheck every action
+ACL <> DB
+Gateway > Delivery: Authenticated bounded delivery
+Delivery <> Inbox: Claim / ACK / complete
+Inbox <> DB: Durable state
+Gateway <> Redis: Heartbeat TTL
+Gateway <> Route: Delegate / result
+Route <> Internal: Internal model path
+Internal <> Model: User-approved model / tokens
+Route <> Inbox: External runtime path
+Route <> RAG: Authorized context
+Gateway <> RAG: Scoped knowledge tools
+RAG <> DB: Vector + metadata
+RAG <> Files: Authorized references
+Gateway > Outbox: Commit result / message
+Outbox <> DB
+Outbox --> Queue: Job IDs [color: purple]
+Queue --> Route: Pull / retry [color: purple]
+Outbox --> Kafka: Noncritical event IDs [color: purple]
+Outbox --> Socket: Committed message
+Chat <> Edge <> Socket: Realtime / replay
+Gateway --> Sentry: Redacted errors
+legend [position: bottom-left] {
+ [connection: >, label: "Authorized request / durable data"]
+ [connection: -->, color: purple, label: "Async / optional stream"]
+ [color: purple, label: "External runtimes / provider capability must be verified"]
+}

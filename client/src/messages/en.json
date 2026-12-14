@@ -1,0 +1,12 @@
+{
+  "appTitle": "Ai-workspace",
+  "appDescription": "V0.1 Foundation Monorepo Workspace",
+  "heroBadge": "V0.1 Foundation",
+  "heroHeading": "Full-Stack Monorepo Ready",
+  "heroDescription": "Next.js 16 with React 19, Tailwind CSS v4, TanStack Query, Zod, and Arabic RTL / English LTR support.",
+  "apiStatusLabel": "Backend API",
+  "apiUrlLabel": "API Endpoint",
+  "switchLanguage": "العربية",
+  "statusHealthy": "Healthy",
+  "statusUnavailable": "Offline (start server on port 4000)"
+}

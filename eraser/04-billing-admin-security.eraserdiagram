@@ -1,0 +1,49 @@
+// AI Agents Workspace V1.9 — AWS Only / proposed baseline
+colorMode pastel
+styleMode plain
+typeface clean
+direction right
+Users [color: blue] {
+  Member [icon: user, label: "Workspace user"]
+  Owner [icon: user, label: "Platform owner only"]
+  Pricing [icon: react, label: "Pricing / usage / subscription UI"]
+  Dashboard [icon: react, label: "Custom Next.js dashboard / shadcn / Recharts"]
+}
+Core [icon: aws-ec2, color: blue] {
+  Auth [icon: lock, label: "Session / tenant ACL / owner guard"]
+  Plans [icon: credit-card, label: "Free / Pro / Business / versioned plans"]
+  Guard [icon: shield, label: "Global admission / resource protection"]
+  Quotas [icon: shield, label: "Atomic usage reservations / reconcile"]
+  API [icon: node-js, label: "Chat / agents / tasks / RAG API"]
+  Admin [icon: settings, label: "Admin API / feature flags / audit"]
+  Monitor [icon: opentelemetry, label: "Aggregated service metrics / Pino"]
+  Webhook [icon: lock, label: "Sandbox signed idempotent webhook"]
+}
+External [color: green] {
+  DB [icon: postgres, label: "Plans / entitlements / usage / audit / metrics"]
+  R2 [icon: cloudflare, label: "Storage and operations usage"]
+  Redis [icon: database, label: "Cache usage"]
+  Kafka [icon: kafka, label: "Consumer lag / event health"]
+  Queue [icon: cloudflare, label: "Backlog / failures / DLQ"]
+  Sentry [icon: sentry, label: "Errors / sampled traces / no PII"]
+  Payment [icon: credit-card, color: gray, label: "Sandbox adapter / live OFF"]
+}
+Member > Pricing > Auth
+Owner > Dashboard > Auth
+Auth > Plans
+Auth > Admin: Owner check
+Plans <> DB
+Plans > Quotas
+Quotas <> DB: Atomic reservations
+API > Auth: Tenant / role check
+API <> Quotas: Atomic reserve / finalize actual use
+Quotas > Guard: Global caps override plans
+Admin <> DB: Users / workspaces / agents / plans / payments
+Admin > Monitor: CPU RAM disk and services
+Monitor <> R2, Redis, Kafka, Queue: Bounded provider metrics
+Monitor > DB: Hourly/daily aggregates
+Monitor --> Sentry: Redacted errors
+Payment --> Webhook: Sandbox only
+Webhook > Plans: Verify then deduplicate
+Admin > API: Audited emergency flags
+Admin > Plans: Manual activation / lifecycle

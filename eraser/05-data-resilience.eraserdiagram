@@ -1,0 +1,51 @@
+// AI Agents Workspace V1.9 — AWS Only / proposed baseline
+colorMode pastel
+styleMode plain
+typeface clean
+direction right
+Client [icon: react, label: "Browser / WebP / PDF.js / bounded cache"]
+Edge [icon: cloudflare, label: "Cloudflare DNS CDN WAF Workers Tunnel"]
+AWS [icon: aws-ec2, color: blue] {
+  API [icon: node-js, label: "API / worker / realtime / no durable files"]
+  Disk [icon: hard-drive, label: "OS / containers / capped logs only"]
+  CI [icon: docker, label: "Tested image / rollback"]
+}
+Data [color: green] {
+  DB [icon: postgres, label: "YugabyteDB / initial 10 GiB target / verify plan"]
+  R2 [icon: cloudflare, label: "Private R2 / 8 GB target / plan caps / global live budget"]
+  Redis [icon: database, label: "70% verified maxmemory / TTL"]
+  Queues [icon: cloudflare, label: "7k ops/day target / durable reconciliation"]
+  Kafka [icon: kafka, label: "Gated Aiven / short retention"]
+  Backup [icon: archive, label: "Independent encrypted backup / restore drills"]
+}
+Recovery [color: orange] {
+  Overload [icon: shield, label: "NORMAL / ELEVATED / OVERLOAD / CRITICAL"]
+  Breaker [icon: shield, label: "Circuit breakers / bounded DB fallback"]
+  Health [icon: shield, label: "Health checks / Sentry alerts"]
+  Restart [icon: docker, label: "Container restart / rollback / EC2 replacement"]
+  Replay [icon: database, label: "DB leases / outbox replay / queue reconciliation"]
+}
+Client > Edge > API
+Client <> R2: Signed direct transfers
+API > Disk: Bounded operational logs
+CI > API: Deploy
+API <> DB: Authoritative shared state
+API <> Redis
+API <> R2
+API <> Queues
+API --> Kafka: Gated noncritical outbox stream
+DB --> Backup
+R2 --> Backup
+Health > Overload: Resource signals / hysteresis
+Overload > API: Shed noncritical load
+Breaker > API: Isolate external faults
+Health > Restart: Detect and recover
+Restart > API: Restore service on AWS
+Restart > Replay: Resume interrupted jobs
+Replay <> DB: Recover durable state
+Replay <> Queues: Reconcile pending jobs
+legend {
+ [color: blue, label: "Current proposed AWS-only compute: SPOF"]
+ [color: orange, label: "Recovery only; no automatic failover"]
+ [color: green, label: "Managed services: free limits and HA not guaranteed"]
+}

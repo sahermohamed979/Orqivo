@@ -1,0 +1,30 @@
+// AI Agents Workspace V1.9 — editable Eraser cloud architecture source
+colorMode pastel
+styleMode plain
+typeface clean
+direction right
+AWS [icon: aws-ec2, color: blue] {
+ Health [icon: shield, label: "Health / budget / breaker"]
+ API [icon: node-js, label: "Core API / Socket.IO"]
+ Relay [icon: cpu, label: "Outbox dispatcher / bounded replay"]
+ Worker [icon: cpu, label: "Recovery scanner / fenced lease"]
+ Restart [icon: docker, label: "Compose restart / health rollback"]
+}
+External [color: green] {
+ DB [icon: postgres, label: "Durable records / source of truth"]
+ Cache [icon: database, label: "Valkey / optional read acceleration"]
+ Kafka [icon: kafka, label: "Noncritical events / gated"]
+ Queue [icon: cloudflare, label: "Job delivery / retry / DLQ"]
+ Backup [icon: archive, label: "Encrypted independent restore copy"]
+}
+API <> DB: Commit or fail closed
+API <> Cache: Bounded fallback
+DB <> Relay: Pending per destination
+Relay --> Kafka: Retry on recovery
+Relay --> Queue: Task IDs
+Queue --> Worker: At least once
+Worker <> DB: Fence / commit / reconcile
+Health > Relay: Breaker / pause optional
+Health > Restart > API: Recover process
+DB --> Backup: Tested export
+Backup --> DB: Approved restore
