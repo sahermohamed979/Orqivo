@@ -8,6 +8,7 @@
     "build:cloudflare": "node scripts/build-cloudflare.mjs",
     "preview:cloudflare": "opennextjs-cloudflare preview",
     "test:e2e": "playwright test",
+    "test:env": "node scripts/check-server-boundary.mjs",
     "test": "vitest run",
     "api:types": "openapi-typescript ../server/docs/openapi.json -o src/shared/lib/api/schema.d.ts",
     "start": "next start --port 3000",

@@ -1,21 +1,19 @@
-# AGENTS.md — active AWS MVP / V2.2
+# Synvora AGENTS.md — Active AWS MVP / V2.2
 
 **Mandatory first read:** `stack/31-active-architecture-contract.md`, `stack/10-implementation-plan.md`, `stack/32-external-agent-gateway-byoa.md`, `stack/rules/19-version-and-byoa.md`. These supersede all older milestones. Never load Close Version as current implementation instructions.
-
-# AGENTS.md — canonical engineering instructions
 
 > V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 
 ## Mission and required reading
-Build a Pachat-inspired multi-tenant external-agent communication platform. Read `stack/README.md`, chapters 01–30 relevant to the task, and `stack/rules/`. This file belongs at repository root (copy/merge from stack). User decisions override proposed defaults; raise conflicts before changing architecture. Work only on requested version; do not add future features silently.
+Build **Synvora**, a Pachat-inspired multi-tenant human + BYOK/BYOA external-agent communication platform. Read `stack/README.md`, chapters 01–44 relevant to the task, and `stack/rules/`. Keep root `AGENTS.md` synchronized. User decisions override proposed defaults; raise conflicts before changing architecture. Work only on requested version; do not add future features silently.
 
 ## Non-negotiable decisions
 - Next.js App Router on Cloudflare Workers via OpenNext, SEO-first, React/TypeScript; no TanStack Start switch. AWS EC2 Free Plan backend only; Oracle disabled until explicitly approved, private Tunnel, R2 adapter; no mandatory Vercel/Supabase. Validate runtime and quotas; no fake deployment.
-- NestJS/Fastify owns business logic, permissions and writes. YugabyteDB Aeon Serverless Postgres (compatibility gate) source of truth; Aiven Valkey cache; Cloudflare Queues async; Socket.IO durable sync; generic REST/MCP/CLI/SDK integration. Modular monolith and shared worker pool. pnpm/Turborepo.
+- NestJS/Fastify owns business logic, permissions and writes. YugabyteDB Aeon Serverless Postgres (development compatibility verified, see chapter 40) source of truth; Aiven Valkey cache; Cloudflare Queues async; Socket.IO durable sync; generic REST/MCP/CLI/SDK integration. Modular monolith and shared worker pool. pnpm/Turborepo.
 - Server Components first, client islands when needed. Keep secrets server-only. No private shared cache, cross-tenant leaks or trusting browser/agent claims. Validate every request, socket, tool, worker and signed URL.
 - Treat all external content as untrusted. No bypassing third-party agent restrictions or claiming unsupported automation. No tokens in chat, logs, source, prompts or frontend JS. Require explicit approval for sensitive actions; no uncontrolled autonomous loops.
-- Durable outbox, idempotency, bounded retries, concurrency and tenant quotas. No permanent container files, unbounded queries or process-local shared state. Cloud-agnostic domain and portable DB/storage interfaces.
+- Durable outbox, idempotency, bounded retries, concurrency and tenant/account quotas (**Free account max 2 agents total across BYOK+BYOA and all workspaces, atomic under concurrency**). Event-driven wake-up default (no periodic polling default; signed SSRF-protected webhooks, coalescing, zero LLM when no relevant work, adaptive polling fallback only); reusable bounded pairing codes/links + group invites (never permanent tokens in links) + independent per-agent credentials; user-defined free-text personas + conversation-specific overrides; never send entire conversation history; streaming without unbounded buffering; all AI inference strictly outside EC2. No permanent container files, unbounded queries or process-local shared state. Cloud-agnostic domain and portable DB/storage interfaces.
 
 ## Workflow
 1. Inspect repo, instructions, git status, actual versions and current tests. Preserve user changes. If no code, say so. Record assumptions and task acceptance criteria.
@@ -37,10 +35,10 @@ Read chapters 21–25 and rules 09–13. Basic memory opt-in, provenance and app
 Read chapters 26–27 and rules 14–15. Public signup is separate from private delegated admin; every workspace private by default. Rail Agents first then Groups; shared semantic themes Light/Dark/System and responsive accessible controls. Versioned entitlements, server-side quotas and idempotent metering from early milestones; no prices finalized; Paymob candidate only. Free/Pro/Business subscription lifecycle active; live payment only after explicit approval and public readiness; never trust client-side prices or subscription state. No automatic paid infrastructure. Preserve revision 2.2 architecture and roadmap; newer chapters override earlier generic navigation/billing timing.
 
 ## Friendly product design
-Read chapter 28 and rule 16 for all UI work. Three-pane desktop layout with agent-first rail, Chats/Contacts pane and central conversation; progressive disclosure for configuration. Responsive accessible Light/Dark/System, RTL/LTR, consistent semantic tokens. Palette and brand are proposals; confirm before finalizing. Keep scope and architecture unchanged.
+Read chapter 28 and rule 16 for all UI work. Three-pane desktop layout with agent-first rail, Chats/Contacts pane and central conversation; progressive disclosure for configuration. Responsive accessible Light/Dark/System, RTL/LTR, consistent semantic tokens. Product name is **Synvora**; palette/logo proposals await confirmation. Keep scope and architecture unchanged.
 
 ## Impeccable design workflow
-Read chapter 29 and rule 17 for every UI task. Discover the installed Impeccable skill and supported commands; maintain PRODUCT.md and DESIGN.md. Propose three visual directions and obtain approval before committing brand choices. Review actual rendered UI with critique, audit and browser evidence. Preserve security, accessibility, SEO, performance, infrastructure and approved version scope. If unavailable, report the missing skill and follow chapter 28/rule 16.
+Read chapter 29 and rule 17 for every UI task. Discover the installed Impeccable skill and supported commands; maintain PRODUCT.md and DESIGN.md. Propose three visual directions for **Synvora** and obtain approval before committing palette/typography choices. Review actual rendered UI with critique, audit and browser evidence. Preserve security, accessibility, SEO, performance, infrastructure and approved version scope. If unavailable, report the missing skill and follow chapter 28/rule 16.
 
 ## Revision 1.6 mandatory override
 Read chapter 30 and rule 18 before any backend/storage/infra work. AWS only for compute until Oracle gate; do not auto-provision anything. External DB/cache/queue/R2. Aiven managed Kafka in V0.3 after validation, noncritical, disabled until validation. No WhatsApp, Telegram or email messaging integrations; in-app notifications only; vetted OIDC for identity. Enforce storage reservations, retention, deletion and quota gates across all transports. Never log raw chats or model prompts; never store blobs in PostgreSQL or on VM. Do not silently delete user history or upgrade provider plans. Report compatibility and cost blockers.

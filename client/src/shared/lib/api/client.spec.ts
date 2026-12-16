@@ -4,6 +4,22 @@ import { createApiClient } from "./client";
 import { ApiClientError, normalizeApiError } from "./errors";
 
 describe("API client and error normalization", () => {
+  it("propagates both caller cancellation and the configured request deadline", async () => {
+    const hanging: typeof globalThis.fetch = async (input) => {
+      const { signal } = input instanceof Request ? input : new Request(input);
+      signal.throwIfAborted();
+      return new Promise<Response>((_, reject) => {
+        signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+      });
+    };
+    const client = createApiClient({ fetch: hanging, timeoutMs: 30 });
+    await expect(client.GET("/health/live")).rejects.toMatchObject({name: "TimeoutError"});
+    const caller = new AbortController();
+    const pending = client.GET("/health/live", { signal: caller.signal });
+    caller.abort();
+    await expect(pending).rejects.toMatchObject({name: "AbortError"});
+  });
+
   it("fetches typed health payload with no-store and credentials include", async () => {
     let capturedRequest: Request | undefined;
     const mockFetch: typeof globalThis.fetch = async (input) => {

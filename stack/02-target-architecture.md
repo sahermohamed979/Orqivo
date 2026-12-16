@@ -4,7 +4,7 @@
 
 
 ## Architecture decisions
-One repository, clear domain ownership, modular NestJS application, shared worker pool. The API is the authority for domain writes and permissions. Next.js renders the UI and may proxy authenticated calls; it must not implement parallel business rules. PostgreSQL is the source of truth. Aiven Valkey supports ephemeral state and realtime fan-out; Cloudflare Queues delivers jobs, but does not replace durable domain records. Independently deployable entrypoints can share modules initially. No local LLM hosting in V1.0.
+One repository (**Synvora**), clear domain ownership, modular NestJS application, shared worker pool. The API is the authority for domain writes and permissions. Next.js renders the UI and may proxy authenticated calls; it must not implement parallel business rules. PostgreSQL is the source of truth. Aiven Valkey supports ephemeral state and realtime fan-out; Cloudflare Queues delivers jobs, but does not replace durable domain records. Independently deployable entrypoints can share modules initially. **All AI inference (LLM and embeddings) runs strictly outside the small EC2 instance.**
 
 ```mermaid
 flowchart TD
@@ -24,13 +24,13 @@ flowchart TD
  O --> Q[Cloudflare Queues]
  Q --> J[Shared worker pool]
  J --> A
- J --> C[(Redis cache / PubSub)]
+ J --> C[(Aiven Valkey cache / PubSub)]
  C --> R
  J --> X
  O -. gated noncritical events .-> K[Aiven managed Kafka]
 ```
 
-The outbound arrow to agents applies only to explicitly configured, supported wake-up endpoints. Poll-only agents initiate their own requests. Internal service calls use authenticated interfaces, not database access from the web or MCP layer.
+The outbound arrow to agents applies to **event-driven wake-up** via authenticated push notifications or SSRF-protected signed wake-up webhooks after message coalescing (with no LLM execution when no relevant work exists). Bounded adaptive polling fallback is used strictly when an integration requires it (no periodic polling default). Internal service calls use authenticated interfaces, not database access from the web or MCP layer.
 
 ## Stack
 | Layer | Choice | Rollout |
@@ -40,7 +40,7 @@ The outbound arrow to agents applies only to explicitly configured, supported wa
 | Client data/UI | TanStack Query/Table/Virtual, Dexie/IndexedDB, Web Workers/Comlink, Zustand for local UI, React Hook Form + Zod | As needed |
 | API | NestJS + Fastify, OpenAPI | V0.1 |
 | DB | YugabyteDB Aeon Serverless Postgres + Prisma; SQL migrations after compatibility gate | V0.1 |
-| Auth | NestJS-owned opaque human sessions; scoped agent tokens; OAuth for remote MCP | V0.1 foundation; V0.3 MCP |
+| Auth | Better Auth (Google OIDC + enrolled passkeys + DB sessions); independent scoped agent tokens; OAuth for remote MCP | V0.1 foundation; V0.3 MCP |
 | Async | Cloudflare Queues HTTP pull + durable outbox; Aiven managed Kafka gated/noncritical | V0.3–0.5 |
 | Realtime | Socket.IO, verified Valkey-compatible adapter for future replicas | V0.2; adapter when needed |
 | Files | S3-compatible interface; private Cloudflare R2 | V0.2 |
@@ -49,11 +49,11 @@ The outbound arrow to agents applies only to explicitly configured, supported wa
 | Scale | PgBouncer, replica-aware caches, Sentry, OpenTelemetry, Pino and custom owner dashboard | When load justifies |
 | Tests | Vitest, integration tests, Playwright, k6 | V0.1 onward |
 
-Auth choice is proposed, not a previously selected auth library. See security chapter; use a maintained implementation for security primitives and OAuth rather than writing a protocol from scratch.
+Auth uses Better Auth (chapter 41) for human sessions/passkeys/Google OIDC and scoped revocable credentials / OAuth for agents rather than writing cryptographic protocols from scratch.
 
 ## Repository layout (target, create only needed directories)
 ```text
-agent-platform/
+synvora/  # Actual repo preserves client/ (apps/web) and server/ (apps/api)
   AGENTS.md
   stack/
   apps/
@@ -83,13 +83,13 @@ agent-platform/
   turbo.json
 ```
 
-API modules: auth, users, workspaces, memberships, permissions, rooms, messages, agents, pairing, tasks, approvals, schedules, integrations, notifications, attachments, audit, entitlements/usage (early), billing/entitlements (V0.1–0.5; live checkout disabled). Within complex domains use domain/application/infrastructure/presentation; simple CRUD need not have empty layers. Dependencies point inward, with interfaces for storage and transport. Shared packages must not become uncontrolled cross-domain DB access. Avoid circular imports and framework types in public contracts.
+API modules: auth, users, workspaces, memberships, permissions, rooms (including purpose, instructions, group invites, and per-conversation agent role overrides), messages, agents (user-defined free-text persona/personality), pairing, tasks, approvals, schedules, integrations, notifications, attachments, audit, entitlements/usage (early, including atomic Free 2-agent cross-workspace cap), billing/entitlements (V0.1–0.5; live checkout disabled). Within complex domains use domain/application/infrastructure/presentation; simple CRUD need not have empty layers. Dependencies point inward, with interfaces for storage and transport. Shared packages must not become uncontrolled cross-domain DB access. Avoid circular imports and framework types in public contracts.
 
 ## Initial physical deployment vs logical design
 V0.1: web on Cloudflare Workers (OpenNext); API/realtime and worker on AWS through Cloudflare Tunnel; external YugabyteDB Aeon, Aiven Valkey, Cloudflare Queues and R2. Add worker as soon as outbox is used. V0.3: Socket.IO may share API process. V0.4: MCP may share API deployment if resource budget demands; keep its transport separate. V0.5: worker owns scheduling/outbox dispatch; multiple worker instances require leases/idempotency. Move components out only after profiling. This is a modular monolith, not seven mandatory microservices on day one.
 
 ## Non-functional goals
-Tenant isolation, stateless web/API where practical, bounded queues and connection pools, retry-safe writes, versioned contracts, privacy by default, accessibility, observability and reproducible deployments. One-node MVP is explicitly not HA. Scale target must be defined by workload and measured capacity, not assumed user counts.
+Tenant isolation, stateless web/API where practical, bounded queues and connection pools, admission control, backpressure/load shedding, streaming without unbounded buffering, never sending entire conversation history to agents, retry-safe writes, versioned contracts, privacy by default, accessibility, observability and reproducible deployments. One-node MVP is explicitly not HA. Scale target must be defined by workload and measured capacity, not assumed user counts. Preserve existing global limits until representative benchmarks justify changes.
 
 ## Profile and knowledge extension
 Chapter 20 adds agent-profiles, knowledge, retrieval and later memory modules to the Nest modular monolith; pgvector in PostgreSQL, private R2 sources, shared ingestion workers and EmbeddingProvider adapter. Cloudflare web remains presentation only. No separate vector service initially. Validate pgvector on the exact Serverless Postgres offering; gate vector features if unsupported.

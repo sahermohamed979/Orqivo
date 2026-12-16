@@ -22,7 +22,7 @@ RPO <= 24h and RTO <= 4h after restore rehearsal. AWS Free Plan ends at credit e
 6. Record measured RPO/RTO, root cause, missing data and follow-up. Notify affected users as required by policy/law after review.
 
 ## Release criteria
-Restore to fresh staging at least before V1.0 and periodically afterward. Verify sample messages, memberships, encrypted secrets handling, object integrity and task dedup. Test lost Redis, expired queue messages and complete VM loss. Document commands and evidence, never claim restore successful from a backup exit code alone. For V2+, evaluate WAL/PITR, replica/failover and cross-region recovery with explicit budget.
+Restore to fresh staging at least before V1.0 and periodically afterward. Restore sample messages, memberships, conversation-specific overrides, pairing/invite revocation tombstones (so revoked links never resurrect), account-level Free 2-agent quota counts, encrypted secrets handling, object integrity and task dedup. Test lost Aiven Valkey, expired queue messages and complete VM loss. Document commands and evidence, never claim restore successful from a backup exit code alone. For V2+, evaluate WAL/PITR, replica/failover and cross-region recovery with explicit budget.
 
 ## Knowledge recovery
 Restore profile versions, grants, document revisions, chunks/vectors or reproducible embedding model/pipeline metadata and R2 manifests together. Reconcile pending ingestion and preserve revocations/deletion tombstones; no reactivation from stale backup without policy review.

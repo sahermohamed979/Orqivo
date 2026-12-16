@@ -1,7 +1,6 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { AppModule, ObserveInstrument } from './app.module.js';
 import { configureApp, createFastifyAdapter } from './bootstrap.js';
 import { AppConfigService } from './config/app-config.service.js';
 import { validateEnv } from './config/env.schema.js';
@@ -10,6 +9,9 @@ import { initTelemetry } from './infrastructure/telemetry/otel.bootstrap.js';
 
 async function bootstrap(): Promise<void> {
   const preValidated = validateEnv(process.env);
+  // ConfigModule.forRoot validates during module evaluation. Keep it inside
+  // the startup boundary so an invalid environment cannot emit a second stack.
+  const { AppModule, ObserveInstrument } = await import('./app.module.js');
   const telemetry = await initTelemetry(preValidated);
 
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -40,10 +42,12 @@ async function bootstrap(): Promise<void> {
     }, shutdownTimeoutMs);
     forceTimer.unref();
 
-    void Promise.allSettled([app.close(), telemetry.shutdown()]).finally(() => {
-      clearTimeout(forceTimer);
-      process.exit(0);
-    });
+    void Promise.allSettled([app.close(), telemetry.shutdown()]).then(
+      (results) => {
+        clearTimeout(forceTimer);
+        process.exit(results.some((r) => r.status === 'rejected') ? 1 : 0);
+      },
+    );
   };
 
   process.once('SIGTERM', handleShutdownSignal);
@@ -52,4 +56,11 @@ async function bootstrap(): Promise<void> {
   await app.listen(port, host);
 }
 
-await bootstrap();
+try {
+  await bootstrap();
+} catch {
+  console.error(
+    'Synvora API startup failed. Check runtime configuration and required dependencies.',
+  );
+  process.exitCode = 1;
+}

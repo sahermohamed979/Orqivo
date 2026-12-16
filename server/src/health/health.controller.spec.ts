@@ -96,7 +96,7 @@ describe('HealthController', () => {
   it('returns ready when db is optional and not configured', async () => {
     const result = await controller.getReadiness();
     expect(result.status).toBe('ready');
-    expect(result.dependencies.database).toEqual({ status: 'not_configured' });
+    expect(result.dependencies?.database).toEqual({ status: 'not_configured' });
   });
 
   it('throws 503 when database check fails', async () => {
@@ -104,6 +104,37 @@ describe('HealthController', () => {
     await expect(controller.getReadiness()).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
+  });
+
+  it('fails production readiness when the database is missing even if optional was requested', async () => {
+    vi.spyOn(appConfig, 'isProduction').mockReturnValue(true);
+    await expect(controller.getReadiness()).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+  });
+
+  it('omits internal database and pressure details from production success responses', async () => {
+    vi.spyOn(appConfig, 'isProduction').mockReturnValue(true);
+    dbStatus = { status: 'up', latencyMs: 1 };
+    const payload = await controller.getReadiness();
+    expect(payload.status).toBe('ready');
+    expect(payload).not.toHaveProperty('admission');
+    expect(payload).not.toHaveProperty('dependencies');
+  });
+
+  it('does not check external dependencies while draining', async () => {
+    const checkHealth = vi.fn();
+    const probe = new HealthController(
+      admissionService,
+      { checkHealth } as unknown as PrismaService,
+      appConfig,
+    );
+    admissionService.startDraining();
+    expect(probe.getLiveness().status).toBe('ok');
+    await expect(probe.getReadiness()).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(checkHealth).not.toHaveBeenCalled();
   });
 
   it('throws 503 when draining even if liveness stays 200', async () => {

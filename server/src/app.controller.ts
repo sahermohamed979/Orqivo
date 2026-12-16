@@ -1,5 +1,10 @@
 import { Controller, Get } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiOkResponse,
+  ApiOperation,
+  ApiProduces,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AppService } from './app.service.js';
 
 @ApiTags('Root')
@@ -9,7 +14,8 @@ export class AppController {
 
   @Get()
   @ApiOperation({ summary: 'Root service banner' })
-  @ApiOkResponse({ schema: { type: 'string', example: 'Hello World!' } })
+  @ApiProduces('text/plain')
+  @ApiOkResponse({ schema: { type: 'string', example: 'Synvora API' } })
   getHello(): string {
     return this.appService.getHello();
   }

@@ -1,0 +1,5 @@
+CREATE TABLE public.migration_probe (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    probe_key TEXT NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

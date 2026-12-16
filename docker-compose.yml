@@ -1,4 +1,4 @@
-# AI Agents Workspace — Single-node AWS EC2 ARM64 Docker Compose (V2.2 Phase 01)
+# Synvora — single-node Linux Compose, architecture selected by the target host
 # Note: External managed services ONLY (YugabyteDB Aeon, Aiven Valkey/Kafka, Cloudflare R2/Queues).
 # Do NOT add local DB, Valkey, Kafka, local LLM, or Grafana containers on this EC2 instance.
 
@@ -7,7 +7,7 @@ services:
     build:
       context: .
       dockerfile: server/Dockerfile
-    container_name: ai-workspace-server
+    init: true
     restart: unless-stopped
     read_only: true
     tmpfs:
@@ -20,7 +20,7 @@ services:
       HOST: 0.0.0.0
       PORT: 4000
       CORS_ORIGIN: ${CORS_ORIGIN:-https://localhost:3000}
-      TRUST_PROXY: ${TRUST_PROXY:-1}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
       MAX_HTTP_RPS: ${MAX_HTTP_RPS:-50}
@@ -30,7 +30,7 @@ services:
       SHUTDOWN_TIMEOUT_MS: ${SHUTDOWN_TIMEOUT_MS:-15000}
       GLOBAL_MAX_CONCURRENT_TASKS: ${GLOBAL_MAX_CONCURRENT_TASKS:-2}
       GLOBAL_LIVE_STORAGE_BUDGET_MIB: ${GLOBAL_LIVE_STORAGE_BUDGET_MIB:-5722}
-      DATABASE_REQUIRED: ${DATABASE_REQUIRED:-false}
+      DATABASE_REQUIRED: ${DATABASE_REQUIRED:-true}
       DATABASE_URL: ${DATABASE_URL:-}
       DB_POOL_MAX: ${DB_POOL_MAX:-3}
       OTEL_ENABLED: ${OTEL_ENABLED:-false}
@@ -38,9 +38,18 @@ services:
       ORACLE_ENABLED: "false"
       KAFKA_ENABLED: "false"
       LIVE_PAYMENTS_ENABLED: "false"
+    # Single API only. Keep at least 0.5 vCPU and the remaining RAM for
+    # the host, Docker and Tunnel. Rebudget before adding any worker.
     mem_limit: 600m
+    memswap_limit: 600m
+    pids_limit: 128
     cpus: "1.5"
-    stop_grace_period: 20s
+    stop_grace_period: 65s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
     security_opt:
       - no-new-privileges:true
     cap_drop:

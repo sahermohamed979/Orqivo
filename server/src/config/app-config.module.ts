@@ -8,6 +8,7 @@ import { validateEnv } from './env.schema.js';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      ignoreEnvFile: process.env.NODE_ENV === 'test',
       validate: validateEnv,
     }),
   ],

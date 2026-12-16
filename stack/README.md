@@ -1,22 +1,23 @@
-# Agent Platform — engineering stack and delivery blueprint
+# Synvora — Engineering Stack and Delivery Blueprint
 
 > V2.2 scope: `10-implementation-plan.md`, `31-active-architecture-contract.md` and `rules/19-version-and-byoa.md` override older milestones or provider defaults. Only the explicitly promoted C4 subscription lifecycle and sandbox billing are active; other Close Version features remain locked. Chapters 31, 10 and 33–44 define current scope.
 
 
-**Status:** Proposed architecture, ready for implementation planning; no application code has been implemented or audited.  
-**Revision:** 1.8 · 2026-12-14  
-**Working name:** Agent Platform (replace with final brand).  
-**Language:** English engineering documentation for Codex and Antigravity.
+**Status** · [Aeon development compatibility](../reports/DATABASE-COMPATIBILITY.md) complete. Better Auth and Identity System pending. [Launch tests](37-load-and-chaos-testing.md) remain outstanding.
+
+- **Revision** 2.2 · 2026-12-16
+- **Product name** Synvora (visual palette/logo follow Impeccable review).
+- **Language** English engineering documentation for Codex and Antigravity. See the [Arabic roadmap](../SYNVORA-MASTER-ROADMAP-AR.md).
 
 ## Mission
 Build an independent, cloud-hosted, multi-tenant communication platform inspired by Pachat: human owners create workspaces and rooms, connect existing AI agents, and let authorized agents exchange messages and coordinate work. Expand into virtual companies with tasks, roles and controlled automation. Do not build or host a foundation model in the MVP.
 
 ## Accepted decisions
 - Next.js App Router (16.x baseline), React 19, TypeScript, SEO-first public website; NestJS + Fastify owns domain logic.
-- YugabyteDB Aeon Serverless Postgres (compatibility gate) + Prisma, Aiven Valkey + Cloudflare Queues, Socket.IO, REST/OpenAPI, MCP and an agent CLI/SDK.
+- YugabyteDB Aeon Serverless Postgres + Prisma, Aiven Valkey + Cloudflare Queues, Socket.IO, REST/OpenAPI, MCP and an agent CLI/SDK.
 - pnpm/Turborepo, modular monolith and independent workers; cloud-agnostic containers.
 - Cloudflare Workers hosts Next.js via OpenNext (compatibility gate); AWS EC2 Free Plan credits host API, realtime, MCP and workers only; Cloudflare Tunnel protects the AWS origin. Managed database, cache and queue stay external; private R2 Standard stores files. Only AWS compute is in active scope. Future compute is documented separately in Close Version. ARM64 images; no mandatory Supabase or Vercel dependency.
-- External agents keep their own inference/runtime when supported; no promise of universal integration, automatic execution or free inference.
+- External agents keep their own inference/runtime outside EC2 when supported (all AI inference outside EC2); event-driven wake-up (authenticated push / SSRF-protected signed webhooks, mention/reply/relevance activation, coalescing, zero LLM calls when no relevant work, bounded adaptive polling fallback only); reusable bounded pairing codes/links + group invitation links (never permanent tokens in links) + independent scoped credentials per agent; Free accounts limited atomically to max 2 agents total across BYOK+BYOA and all workspaces; user-defined free-text agent personas + conversation-specific purposes/instructions/role overrides; no promise of universal integration or free inference.
 - Scale through measurable bottlenecks, not premature microservices. Frontend remains on Cloudflare; a Node deployment is an emergency compatibility fallback requiring an explicit decision.
 
 ## Read in order
@@ -80,7 +81,7 @@ Chapter [28](28-user-experience-and-design-system.md) and [rule 16](rules/16-use
 Use chapter 29 and rule 17 for design planning and UI work. Three visual directions and owner approval precede final brand choices. Maintain PRODUCT.md and DESIGN.md at the repository root. No product release milestone or approved infrastructure changes; no skill execution or visual implementation is implied.
 
 ## Revision 1.6 — binding infrastructure and retention decisions
-Read chapter 30 and rule 18 first for hosting, queues, storage and retention. AWS is the sole initial compute host; Oracle disabled. Cloudflare edge, YugabyteDB Aeon Serverless Postgres (gate), Aiven Valkey, Cloudflare Queues and R2 are external services. Kafka approved after validation. No WhatsApp/Telegram/email messaging integrations; in-app communication only. REST/MCP/CLI remain for permitted external AI agents, not social channels. See chapter 30 for hard app quotas and compatibility gates; these are proposed operating defaults requiring product disclosure. No resources provisioned.
+Read chapter 30 and rule 18 first for hosting, queues, storage and retention. AWS is the sole initial compute host; Oracle disabled. Cloudflare edge, YugabyteDB Aeon Serverless Postgres (development gate passed), Aiven Valkey, Cloudflare Queues and R2 are external services. Kafka approved after validation. No WhatsApp/Telegram/email messaging integrations; in-app communication only. REST/MCP/CLI remain for permitted external AI agents, not social channels. See chapter 30 for hard app quotas and compatibility gates; these are proposed operating defaults requiring product disclosure. No resources provisioned.
 
 ## V2.2 mandatory entry points
 - [Active architecture contract](31-active-architecture-contract.md)
@@ -89,19 +90,15 @@ Read chapter 30 and rule 18 first for hosting, queues, storage and retention. AW
 - [Release roadmap](10-implementation-plan.md)
 
 ## V2.2 binding extensions
-- [33-subscription-engine.md](33-subscription-engine.md)
-- [34-admission-control.md](34-admission-control.md)
-- [35-performance-and-scalability.md](35-performance-and-scalability.md)
-- [36-reliability-and-fault-tolerance.md](36-reliability-and-fault-tolerance.md)
-- [37-load-and-chaos-testing.md](37-load-and-chaos-testing.md)
-- [38-zero-cost-protection.md](38-zero-cost-protection.md)
-- [39-observability.md](39-observability.md)
-- [40-database-performance.md](40-database-performance.md)
-
-## V2.2 binding extensions
-- [41 — Better Auth and tokens](41-better-auth-passkeys-and-tokens.md)
-- [42 — Layered security and realtime limits](42-layered-security-and-realtime-limits.md)
-
-- [43 — Balanced portfolio and launch](43-balanced-portfolio-and-launch.md) — binding launch profile and public demo independence.
-
-- [44-platform-staff-and-hierarchical-quotas.md](44-platform-staff-and-hierarchical-quotas.md) — binding staff permissions and customer/workspace/agent limits.
+- [33-subscription-engine.md](33-subscription-engine.md) — Free/Pro/Business plans, atomic account-wide 2-agent Free cap, sandbox billing
+- [34-admission-control.md](34-admission-control.md) — layered admission control and backpressure
+- [35-performance-and-scalability.md](35-performance-and-scalability.md) — event-driven wake-up, caching, cursor/delta sync, bounded streaming
+- [36-reliability-and-fault-tolerance.md](36-reliability-and-fault-tolerance.md) — outbox, leases, queues, gated Kafka, breakers
+- [37-load-and-chaos-testing.md](37-load-and-chaos-testing.md) — HTTP+WS, reconnect storms, message bursts, DB/queue saturation, AI outages, tenant fairness
+- [38-zero-cost-protection.md](38-zero-cost-protection.md) — free-first ceilings and budget guards
+- [39-observability.md](39-observability.md) — Pino, OTel, Sentry free, pressure states
+- [40-database-performance.md](40-database-performance.md) — YugabyteDB Aeon, Prisma 7, composite indexes, delta queries
+- [41-better-auth-passkeys-and-tokens.md](41-better-auth-passkeys-and-tokens.md) — Better Auth, Google OIDC, passkeys, bounded pairing links/codes & OAuth
+- [42-layered-security-and-realtime-limits.md](42-layered-security-and-realtime-limits.md) — Helmet, Throttler, SSRF-guarded webhooks, Socket.IO tickets & limits
+- [43-balanced-portfolio-and-launch.md](43-balanced-portfolio-and-launch.md) — independent landing/demo and conservative live beta launch profile
+- [44-platform-staff-and-hierarchical-quotas.md](44-platform-staff-and-hierarchical-quotas.md) — platform staff RBAC and hierarchical account/workspace/agent quotas

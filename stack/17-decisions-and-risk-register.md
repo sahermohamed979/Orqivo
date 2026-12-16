@@ -11,11 +11,11 @@
 | 003 | AWS Free Plan compute only; Oracle disabled until approved | Initial budget; single node, not HA |
 | 004 | NestJS + Fastify modular monolith, shared workers | Scale without premature distributed complexity |
 | 005 | YugabyteDB Aeon Serverless Postgres + Prisma, Aiven Valkey, Cloudflare Queues, Socket.IO | Durable domain + async and realtime |
-| 006 | Generic REST pairing + MCP/CLI/SDK | Provider-neutral connectivity; no universal compatibility claim |
+| 006 | Generic REST pairing (reusable bounded codes/links) + event-driven wake-up + MCP/CLI/SDK | Provider-neutral connectivity; no periodic polling default; no universal compatibility claim |
 | 007 | Cloudflare Tunnel, private R2 adapter | Protect origin; external durable attachments |
 
 ## Proposed / pending approval
-Human opaque cookie session with NestJS authority (OIDC and auth library compatibility TBD; no platform email delivery); same-origin HTTP proxy plus separate realtime ticket; exact compatible dependency versions after spike; domain/brand; R2 account billing/usage; backup location independent of VM; task/retention quotas; V1.0 load targets. These are engineering defaults, not user-approved provider contracts. Cloudflare currently recommends vinext for new Next.js-style projects; prefer OpenNext to retain Next.js itself. If compatibility fails, document tradeoffs and request decision; do not silently switch frameworks or host.
+Approved V2.2 identity uses Better Auth + Google OIDC + enrolled passkeys + DB sessions (chapter 41; no platform email delivery), with same-origin HTTP proxy plus separate realtime ticket; product brand is **Synvora** (logo/palette pending Impeccable approval). Pending provider contracts and operational values: exact compatible dependency versions after DB spike; domain; R2 account billing/usage; backup location independent of VM; task/retention quotas; V1.0 load targets. These are engineering defaults, not user-approved provider contracts. Cloudflare currently recommends vinext for new Next.js-style projects; prefer OpenNext to retain Next.js itself. If compatibility fails, document tradeoffs and request decision; do not silently switch frameworks or host.
 
 | Risk | Impact | Mitigation / gate |
 |---|---|---|
@@ -23,8 +23,8 @@ Human opaque cookie session with NestJS authority (OIDC and auth library compati
 | Worker runtime or free CPU/bundle incompatible | High | OpenNext preview before full UI; minimize SSR; explicit paid/fallback decision |
 | AWS credit expiry; future OCI capacity/idle reclamation | High | Off-VM backups, recreate infrastructure, no HA claim |
 | Tenant data leak or prompt injection | Critical | Scope checks every transport, cache isolation, hard permissions, tests |
-| Duplicate or infinite agent execution | High | Outbox, durable dedup, budgets, approval and cancellation |
-| Webhook SSRF or stolen token | Critical | Egress controls, verification, short-lived grants, rotation |
+| Duplicate, looping, or idle-LLM agent execution | High | Event-driven wake-up, message coalescing, no-op suppression, outbox, durable dedup, budgets, approval and cancellation |
+| Wake-up webhook SSRF, token/link leak, or cross-workspace Free cap bypass | Critical | SSRF/IMDS/DNS-rebinding guards, verification, no permanent tokens in links, bounded reusable codes, independent per-agent creds, atomic account-level 2-agent cap |
 | Queue/disk saturation | High | Bounded workloads, alerts, separate cache/queue, recovery |
 | R2/identity/API charges | Medium/high | Usage measurement, quotas, explicit cost approval |
 | Provider API/protocol changes | High | Compatibility matrix, version pins, contract tests |
@@ -49,4 +49,4 @@ Owner-managed profiles and scoped knowledge are product requirements. PostgreSQL
 Open ADRs: Tauri vs alternative after Windows spike; embedding model and provider; founder auth/recovery; optional entailment evaluator; desktop cache encryption/auth callback. These are proposed choices, not implemented or verified.
 
 ## Revision 1.3 decisions and risks
-Approved direction: public SaaS with private tenant data, private delegated dashboard, Agents-first icon rail and Groups, Light/Dark/System. Proposed: default System, workspace-based entitlements, Free/Pro/Business plans and V0.1–0.5 subscription milestone. Unresolved: brand, free quota values, signup capacity, price/currency, business/payment provider eligibility, tax/refund policy, signing and deployment costs. Risks: quota races, abuse spikes, theme cache leaks, paid entitlement drift and unsupported provider markets. Owners: engineering validates isolation/counters/capacity; founder approves pricing/provider/spend and launch policies. No paid launch until reconciled tests and explicit approval.
+Approved direction: **Synvora** public SaaS with private tenant data, private delegated dashboard, Agents-first icon rail and Groups, Light/Dark/System. Proposed: default System, account + workspace hierarchical entitlements (**Free account max 2 agents total across BYOK+BYOA and all workspaces, atomic**), Free/Pro/Business plans and V0.1–0.5 subscription milestone. Unresolved: final palette/logo, exact Pro/Business quota tuning, signup capacity, price/currency, business/payment provider eligibility, tax/refund policy, signing and deployment costs. Risks: concurrent cross-workspace Free 2-agent races, quota races, abuse spikes, theme cache leaks, paid entitlement drift and unsupported provider markets. Owners: engineering validates isolation/counters/capacity; founder approves pricing/provider/spend and launch policies. No paid launch until reconciled tests and explicit approval.

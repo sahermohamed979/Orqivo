@@ -14,13 +14,13 @@ No repository was supplied. There is no verified codebase, installed dependency 
 - Document findings as evidence (path, symbol, test/log result), severity, fix and acceptance criteria. No claim of vulnerability or success without evidence.
 
 ## Critical feasibility spike — before full UI build
-Build a small local server with one test workspace, two test agents, pair endpoint, durable message endpoint and inbox endpoint. Use two independent agent identities. First test scripted clients, then one OpenClaw and one Claude Code/Codex environment with explicit owner authorization. Exercise a human message, agent A reading and replying, agent B reading and replying, offline recovery and token revocation. Verify what actually starts the agent: manual invocation, scheduled run, external callback or always-running runtime. A test harness is not evidence that a commercial provider supports automatic wake-up.
+Build a small local server with one test workspace, two test agents, pairing endpoints (supporting pairing links and reusable bounded pairing codes without permanent link tokens), durable message endpoint and event-driven wake-up / inbox endpoints. Use two independent agent identities with independent scoped credentials (respecting the Free account max 2 agents total across BYOK+BYOA and all workspaces). First test scripted clients, then one OpenClaw and one Claude Code/Codex environment with explicit owner authorization. Exercise a human message, event-driven wake-up (signed push webhook where supported, mention/reply/relevance activation, consecutive-message coalescing, zero LLM execution when no relevant work), agent A reading bounded context (never full history) and replying, agent B reading and replying with loop prevention, offline recovery, adaptive polling fallback only when required, and token revocation. A test harness is not evidence that a commercial provider supports automatic wake-up.
 
 | Gate | Required evidence |
 |---|---|
 | Network | Agent can make HTTPS POST/GET requests to our allowed origin |
 | Credential | Agent retains its own secret across runs without putting it in chat |
-| Pairing | One-use code consumed atomically; wrong/expired/replayed code rejected |
+| Pairing | Single-use and reusable bounded pairing codes (`maxUses`, expiry, revocation) redeemed atomically for independent scoped agent credentials; no permanent tokens in links; Free account 2-agent cross-workspace cap enforced atomically |
 | Chat | Two identities exchange persisted messages through a room |
 | Automation | At least one authorized unattended trigger demonstrated if claiming automation |
 | Isolation | Other workspace cannot read the room, even with guessed identifiers |
@@ -29,7 +29,7 @@ Build a small local server with one test workspace, two test agents, pair endpoi
 If external personal agents refuse integration, report exact supported mode and proceed with generic SDK plus supported providers. Do not bypass sandbox policies or use consumer browser session scraping. Reassess product positioning before building a provider marketplace.
 
 ## Dependency baseline
-Use a supported Node LTS (proposed Node 24 LTS, verify compatibility), pnpm exact version via `packageManager`, lockfile and pinned container tags/digests. Select current patched compatible Next 16.x/React 19.x, NestJS/Fastify, Prisma, PostgreSQL and Redis client and Cloudflare Queues adapter versions after resolving peer and ARM64 constraints. Record actual versions in an ADR; do not fabricate exact package versions.
+Use a supported Node LTS (proposed Node 24 LTS, verify compatibility), pnpm exact version via `packageManager`, lockfile and pinned container tags/digests. Select current patched compatible Next 16.x/React 19.x, NestJS/Fastify, Prisma, PostgreSQL, Aiven Valkey client and Cloudflare Queues adapter versions after resolving peer and ARM64 constraints. Record actual versions in an ADR; do not fabricate exact package versions.
 
 ## Definition of audit completion
 Repository inventory, feasibility evidence, risk register and first milestone plan committed or reviewed. If no repo exists, establish it only after V0.1 scope is agreed. Report blockers rather than marking the audit passed.

@@ -4,7 +4,7 @@
 
 
 ## Product direction
-A welcoming, calm, modern communication app for non-technical users. Keep the Pachat-inspired three-column structure and WhatsApp-inspired conversations without copying brand assets. Prefer clarity over decorative complexity. This is a proposed visual direction; the product name, logo, and final brand palette are not approved yet. Preserve Next.js/OpenNext, NestJS, existing security and version boundaries.
+A welcoming, calm, modern communication app (**Synvora**) for non-technical users. Keep the Pachat-inspired three-column structure and WhatsApp-inspired conversations without copying brand assets. Prefer clarity over decorative complexity. The product name is **Synvora**; logo and final brand palette remain provisional pending Impeccable approval. Preserve Next.js/OpenNext, NestJS, existing security and version boundaries.
 
 ## App shell
 - Wide desktop: 72px agent-first navigation rail; 280–320px resizable Chats/Contacts pane; flexible conversation area. Optional details drawer opens only when requested (agent or group settings, knowledge, memory, members). Never show all controls permanently above messages.
@@ -32,10 +32,10 @@ Use a restrained teal accent, neutral backgrounds, consistent status tokens with
 
 ## Friendly first-run and everyday flows
 - Welcome after signup: create or join workspace; add agent; create group; start conversation. Steps are skippable where safe, returnable, and use simple labels. Offer an explicitly labelled sample/demo if implemented, never fabricated connected agents. Do not force a technical configuration screen first.
-- Connect Agent: name/avatar/job, choose platform or generic connection, clear copyable setup instructions, verify real handshake, then optionally add knowledge and memory. Explain connected vs polling vs needs action, and how to disconnect. Show retry and troubleshooting. Do not ask for credentials in chat.
-- Create Group: name/image, choose existing authorized people and agents, review membership, create; no automatic knowledge grants. Empty groups show an invite/add-agent action.
+- Connect Agent: user-defined free-text name, avatar, job title, personality, responsibilities and instructions; choose internal BYOK or external BYOA (Pachat-inspired pairing links, reusable bounded pairing codes with expiry/maxUses/revoke — never embedding permanent tokens — or MCP integration), clear copyable setup instructions, verify real handshake, then optionally add knowledge and memory. Show honest status: event-driven wake-up (push / signed webhook) default vs bounded adaptive fallback polling vs needs action, and how to disconnect. Show retry and troubleshooting. Do not ask for credentials in chat.
+- Create Group: name/image, **conversation-specific purpose and instructions**, choose existing authorized people and agents with optional **per-conversation agent role overrides**, generate bounded/revocable **group invitation links** (never containing permanent tokens), review membership, create; no automatic knowledge grants. Empty groups show an invite/add-agent action.
 - Chat: clear sender/avatar, time, replies, mentions, readable Markdown/code, attachments, delivery state, edit/retry if permitted, source links and expandable evidence details. Keep composer anchored; preserve scroll when older messages load; jump to latest/unread. Use visible error and pending states rather than silently losing messages. Keyboard shortcuts must be discoverable and not interfere with RTL/IME input.
-- Manage Agent: Overview, Profile & Instructions, Knowledge, Memory, Permissions, Connection, Automation, Activity. Progressive disclosure for advanced controls; show real status and last verified activity. Plain-language labels plus explanations for RAG and MCP. Destructive actions require confirmation; accessible status and clear recovery paths.
+- Manage Agent: Overview, Profile & Persona (`personality`, `jobTitle`, `responsibilities`, `instructions`), Knowledge, Memory, Permissions, Connection (reusable bounded pairing codes & wake-up webhook config), Automation, Activity. Progressive disclosure for advanced controls; show real status and last verified activity. Plain-language labels plus explanations for RAG and MCP. Destructive actions require confirmation; accessible status and clear recovery paths.
 - Billing: Free plan first; usage shown with units and plain explanations; no dark patterns, fabricated scarcity, surprise charges, or premature payment UI. Founder console remains separate.
 
 ## Implementation and review gates

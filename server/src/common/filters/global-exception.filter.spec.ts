@@ -100,23 +100,45 @@ describe('GlobalExceptionFilter', () => {
 
     const { sentStatus, sentBody } = getResult();
     expect(sentStatus).toBe(503);
-    expect(sentBody).toEqual({ status: 'draining', service: 'server' });
+    expect(sentBody).toMatchObject({ status: 'draining', service: 'server' });
   });
 
   it('maps Fastify FST_ERR_CTP_BODY_TOO_LARGE to 413 PAYLOAD_TOO_LARGE', () => {
     const filter = makeFilter('production');
     const { host, getResult } = makeHost('corr-3');
 
-    filter.catch(
-      { code: 'FST_ERR_CTP_BODY_TOO_LARGE', statusCode: 413 },
-      host,
-    );
+    filter.catch({ code: 'FST_ERR_CTP_BODY_TOO_LARGE', statusCode: 413 }, host);
 
     const { sentStatus, sentBody } = getResult();
     expect(sentStatus).toBe(413);
     expect(sentBody).toMatchObject({
-      error: { code: 'PAYLOAD_TOO_LARGE', statusCode: 413, requestId: 'corr-3' },
+      error: {
+        code: 'PAYLOAD_TOO_LARGE',
+        statusCode: 413,
+        requestId: 'corr-3',
+      },
     });
+  });
+
+  it('does not echo framework, HTTP or readiness internals', () => {
+    const filter = makeFilter('production');
+    for (const error of [
+      { statusCode: 400, message: 'private.example' },
+      new BadRequestException({
+        message: 'private.example',
+        code: 'private.example',
+      }),
+      new ServiceUnavailableException({
+        status: 'unhealthy',
+        database: 'private.example',
+      }),
+    ]) {
+      const { host, getResult } = makeHost('invalid id');
+      filter.catch(error, host);
+      expect(JSON.stringify(getResult().sentBody)).not.toMatch(
+        /private.example|invalid id/,
+      );
+    }
   });
 
   it('redacts internal error messages in production', () => {
@@ -130,6 +152,9 @@ describe('GlobalExceptionFilter', () => {
       .mockImplementation(() => undefined);
 
     filter.catch(new Error('secret connection string leaked'), host);
+    expect(JSON.stringify(loggerSpy.mock.calls)).not.toContain(
+      'secret connection',
+    );
     loggerSpy.mockRestore();
 
     const { sentStatus, sentBody } = getResult();

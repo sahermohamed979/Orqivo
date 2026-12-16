@@ -1,4 +1,4 @@
-# V2.2 — Eraser editable diagrams
+# Synvora V2.2 — Eraser editable diagrams
 Open https://app.eraser.io/ → canvas → Diagram as Code → Cloud Architecture. Paste one `.eraserdiagram` at a time. All 18 files are editable source, not rendered images. Current AWS-only topology; future Close diagrams separate. Generic icons may need substitution in Eraser. Syntax/structural checks locally; no Eraser render or publication verified.
 
 - 01-system-overview.eraserdiagram
@@ -14,7 +14,7 @@ Open https://app.eraser.io/ → canvas → Diagram as Code → Cloud Architectur
 - 11-failure-recovery.eraserdiagram
 - 12-infrastructure-cost-control.eraserdiagram
 
-Chapter 31 and chapters 33–44 are authoritative for semantics, limits and activation gates. Kafka/Valkey runtime after verification; live payments, Oracle and Kubernetes runtime off.
+Chapters 31–44 are authoritative for semantics, limits and activation gates: Better Auth human sessions, pairing links / reusable bounded pairing codes / group invitation links with independent scoped per-agent credentials (never permanent tokens in links), event-driven wake-up default (push / SSRF-guarded signed webhooks, coalescing, zero-LLM no-op suppression, fallback adaptive polling only), Free account max 2 agents total across BYOK+BYOA and all workspaces, conversation overrides, bounded history, streaming without unbounded buffering, AI inference outside EC2, and Kafka/Valkey runtime gating (live payments, Oracle and Kubernetes runtime off).
 
 - 13-authentication-and-passkeys.eraserdiagram
 - 14-layered-security-and-realtime.eraserdiagram

@@ -288,7 +288,40 @@ describe('QuotaService (local subscription engine)', () => {
     expect(repo.getGlobalUsage(task.metric)).toBe(0);
   });
 
+  it('keeps global capacity at two for a burst across 100 workspaces and releases failed work once', async () => {
+    const results = await Promise.all(
+      Array.from({ length: 100 }, (_, i) =>
+        quotaService.reserve({ ...task, workspaceId: 'workspace-' + i }),
+      ),
+    );
+    expect(results.filter((r) => r.allowed)).toHaveLength(2);
+    expect(
+      results.filter((r) => !r.allowed && r.statusCode === 429),
+    ).toHaveLength(98);
+    await expect(
+      quotaService.finalize('workspace-0', task.operationId, -1),
+    ).rejects.toThrow();
+    expect(repo.getGlobalUsage(task.metric)).toBe(2);
+    await Promise.all(
+      [0, 0, 1, 1].map((i) =>
+        quotaService.refund('workspace-' + i, task.operationId),
+      ),
+    );
+    expect(repo.getGlobalUsage(task.metric)).toBe(0);
+  });
+
   it('rejects invalid units and alternative live windows before changing counters', async () => {
+    for (const invalid of [
+      { workspaceId: ' ' },
+      { operationId: '' },
+      { leaseDurationMs: -10 },
+      { nowMs: -1 },
+      { metric: 'constructor' },
+    ]) {
+      expect(
+        await quotaService.reserve({ ...task, ...invalid } as typeof task),
+      ).toMatchObject({ statusCode: 400 });
+    }
     for (const amount of [NaN, 0, -1, Infinity, 0.5]) {
       expect(await quotaService.reserve({ ...task, amount })).toMatchObject({
         statusCode: 400,

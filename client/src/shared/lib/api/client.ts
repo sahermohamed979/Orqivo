@@ -23,9 +23,9 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
   const timeoutMiddleware: Middleware = {
     async onRequest({ request }) {
-      if (!request.signal && typeof AbortSignal.timeout === "function") {
+      if (typeof AbortSignal.timeout === "function" && typeof AbortSignal.any === "function") {
         return new Request(request, {
-          signal: AbortSignal.timeout(timeoutMs),
+          signal: AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)]),
         });
       }
       return request;

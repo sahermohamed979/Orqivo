@@ -24,16 +24,17 @@ describe('AppController (e2e)', () => {
       imports: [AppModule],
     });
 
-    if (Object.keys(envOverrides).length > 0) {
+    {
       moduleBuilder.overrideProvider(ConfigService).useValue({
         get: (key: keyof typeof env) => env[key],
       });
     }
 
     const moduleFixture: TestingModule = await moduleBuilder.compile();
-    const instance = moduleFixture.createNestApplication<NestFastifyApplication>(
-      createFastifyAdapter(env),
-    );
+    const instance =
+      moduleFixture.createNestApplication<NestFastifyApplication>(
+        createFastifyAdapter(env),
+      );
     await configureApp(instance);
     await instance.init();
     await instance.getHttpAdapter().getInstance().ready();
@@ -50,6 +51,37 @@ describe('AppController (e2e)', () => {
     }
   });
 
+  it('keeps one correlation ID across error headers and bodies', async () => {
+    for (const id of [undefined, 'x'.repeat(70)]) {
+      const response = await app.inject({
+        method: 'GET',
+        url: '/missing',
+        headers: id ? { 'x-request-id': id } : {},
+      });
+      expect(response.statusCode).toBe(404);
+      expect(response.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
+      expect(response.json()).toMatchObject({
+        error: { requestId: response.headers['x-request-id'] },
+      });
+    }
+  });
+
+  it('reserves bounded liveness probes for the local Docker socket', async () => {
+    const probe = (remoteAddress: string) =>
+      app.inject({
+        method: 'GET',
+        url: '/health/live',
+        remoteAddress,
+        headers: { 'x-forwarded-for': '127.0.0.1' },
+      });
+    const responses = await Promise.all(
+      ['192.0.2.2', '192.0.2.3', '192.0.2.4', '127.0.0.1'].map(probe),
+    );
+    expect(responses.map((response) => response.statusCode)).toEqual([
+      200, 200, 429, 200,
+    ]);
+  });
+
   it('/ (GET)', async () => {
     const response = await app.inject({
       method: 'GET',
@@ -57,7 +89,7 @@ describe('AppController (e2e)', () => {
     });
 
     expect(response.statusCode).toBe(200);
-    expect(response.body).toBe('Hello World!');
+    expect(response.body).toBe('Synvora API');
   });
 
   it('attaches Helmet security headers and x-request-id correlation', async () => {
@@ -73,6 +105,40 @@ describe('AppController (e2e)', () => {
     expect(response.headers['x-frame-options']).toBe('DENY');
     expect(response.headers['referrer-policy']).toBe('no-referrer');
     expect(response.headers['cache-control']).toBe('private, no-store');
+  });
+
+  it('ignores spoofed forwarding and unsafe request IDs before admission', async () => {
+    const admission = app.get(AdmissionService);
+    const spy = vi.spyOn(admission, 'tryAdmit');
+    for (const id of ['a'.repeat(65), 'bad id', 'id,duplicated']) {
+      const response = await app.inject({
+        method: 'GET',
+        url: '/',
+        remoteAddress: '192.0.2.55',
+        headers: {
+          'x-request-id': id,
+          'request-id': id,
+          'x-forwarded-for': '203.0.113.25',
+          'cf-connecting-ip': '203.0.113.25',
+        },
+      });
+      expect(response.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
+      expect(spy).toHaveBeenLastCalledWith({ key: '192.0.2.55' });
+    }
+    expect(admission.getMetrics().inFlight).toBe(0);
+  });
+
+  it('honors forwarded addresses only behind an explicit trusted proxy', async () => {
+    await app.close();
+    app = await createTestApp({ TRUST_PROXY: '192.0.2.55' });
+    const spy = vi.spyOn(app.get(AdmissionService), 'tryAdmit');
+    await app.inject({
+      method: 'GET',
+      url: '/',
+      remoteAddress: '192.0.2.55',
+      headers: { 'x-forwarded-for': '198.51.100.5, 203.0.113.25' },
+    });
+    expect(spy).toHaveBeenCalledWith({ key: '203.0.113.25' });
   });
 
   it('enforces explicit CORS allowlist and rejects disallowed origins', async () => {
@@ -224,18 +290,24 @@ describe('AppController (e2e)', () => {
 
     const swagger = await app.inject({ method: 'GET', url: '/api-docs' });
     expect(swagger.statusCode).toBe(200);
-    expect(swagger.body).toContain('SwaggerUIBundle');
+    expect(swagger.body).toContain('/api-docs/swagger-ui-bundle.js');
 
-    const scalar = await app.inject({ method: 'GET', url: '/reference' });
+    const scalar = await app.inject({ method: 'GET', url: '/reference/' });
     expect(scalar.statusCode).toBe(200);
-    expect(scalar.body).toContain('@scalar/api-reference');
+    expect(scalar.body).toContain('js/scalar.js');
   });
 
   it('disables /openapi.json, /api-docs, and /reference when API_DOCS_ENABLED=false', async () => {
     await app.close();
     app = await createTestApp({ API_DOCS_ENABLED: 'false' });
 
-    for (const path of ['/openapi.json', '/api-docs', '/reference']) {
+    for (const path of [
+      '/openapi.json',
+      '/api-docs',
+      '/reference',
+      '/reference/js/scalar.js',
+      '/api-docs/swagger-ui-bundle.js',
+    ]) {
       const res = await app.inject({ method: 'GET', url: path });
       expect(res.statusCode).toBe(404);
     }

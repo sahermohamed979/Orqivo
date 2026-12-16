@@ -1,18 +1,52 @@
 import 'dotenv/config';
 import { defineConfig } from 'prisma/config';
 
-// Placeholder URL allows offline `prisma validate` and `prisma generate`
-// without live YugabyteDB credentials. Actual runtime connections require DATABASE_URL.
-const databaseUrl =
-  process.env.DATABASE_URL ??
-  'postgresql://placeholder:placeholder@127.0.0.1:5432/ai_workspace?schema=public';
+const databaseUrl = process.env.DIRECT_URL;
+
+if (databaseUrl) {
+  if (!URL.canParse(databaseUrl)) {
+    throw new Error('Invalid Prisma datasource URL');
+  }
+
+  const url = new URL(databaseUrl);
+
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(
+    url.hostname,
+  );
+
+  const strict =
+    !local ||
+    ['production', 'staging'].includes(
+      process.env.NODE_ENV ?? '',
+    );
+
+  const params = url.searchParams;
+
+  if (
+    !['postgres:', 'postgresql:'].includes(url.protocol) ||
+    (strict &&
+      (params.getAll('sslmode').length !== 1 ||
+        params.get('sslmode') !== 'require' ||
+        params.getAll('sslaccept').length !== 1 ||
+        params.get('sslaccept') !== 'strict' ||
+        params.getAll('sslcert').length !== 1 ||
+        !params.get('sslcert') ||
+        params.has('sslrootcert') ||
+        params.has('ssl') ||
+        params.has('host')))
+  ) {
+    throw new Error(
+      'Remote Prisma migrations require strict TLS verification.',
+    );
+  }
+}
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
     path: 'prisma/migrations',
   },
-  datasource: {
-    url: databaseUrl,
-  },
+  ...(databaseUrl
+    ? { datasource: { url: databaseUrl } }
+    : {}),
 });

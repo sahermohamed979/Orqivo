@@ -1,6 +1,6 @@
 # Plan version / entitlement decision
 - Plan ID/version, effective date, status:
-- Audience / workspace ownership:
+- Audience / account & workspace scope (e.g. Free account max 2 agents total across BYOK+BYOA and all workspaces, atomically enforced):
 - Features and meter definitions (unit/window/limit):
 - Global safety caps and fair-use policy:
 - Downgrade / grace / data retention / export behavior:

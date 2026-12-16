@@ -1,4 +1,4 @@
-// AI Agents Workspace V2.2 — AWS Only / proposed baseline
+// Synvora V2.2 — AWS Only / proposed baseline
 colorMode pastel
 styleMode plain
 typeface clean
@@ -13,7 +13,7 @@ AWS [icon: aws-ec2, color: blue] {
 Data [color: green] {
   DB [icon: postgres, label: "YugabyteDB / initial 10 GiB target / verify plan"]
   R2 [icon: cloudflare, label: "Private R2 / 8 GB target / plan caps / global live budget"]
-  Redis [icon: database, label: "70% verified maxmemory / TTL"]
+  Redis [icon: database, label: "Aiven Valkey / 70% verified maxmemory / TTL"]
   Queues [icon: cloudflare, label: "7k ops/day target / durable reconciliation"]
   Kafka [icon: kafka, label: "Gated Aiven / short retention"]
   Backup [icon: archive, label: "Independent encrypted backup / restore drills"]

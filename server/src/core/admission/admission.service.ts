@@ -7,6 +7,22 @@ import { BoundedTokenBucketLimiter } from './token-bucket.limiter.js';
 
 export type AdmissionPriority = 'essential' | 'standard' | 'optional';
 
+// Docker may expose host RAM through os.totalmem(). Compare RSS against
+// the API budget as well as any tighter cgroup limit reported by Node.
+const API_BUDGET_BYTES = 600 * 1024 * 1024;
+
+export function apiMemoryPressure(
+  rssBytes: number,
+  constrainedBytes: number,
+  hostPressure: number,
+): number {
+  const limit =
+    constrainedBytes > 0
+      ? Math.min(API_BUDGET_BYTES, constrainedBytes)
+      : API_BUDGET_BYTES;
+  return Math.min(1, Math.max(0, hostPressure, rssBytes / limit));
+}
+
 export interface AdmissionRequest {
   key: string;
   cost?: number;
@@ -190,15 +206,11 @@ export class AdmissionService {
     const inFlightRatio =
       this.maxInFlight > 0 ? this.inFlight / this.maxInFlight : 0;
 
-    // On a dev workstation host RAM can be high from other apps; treat RSS
-    // relative to a conservative 2 GiB EC2 target cap for local safety testing
-    // when NODE_ENV !== 'production'. Actually combine process RSS vs 2 GiB
-    // so dev machines don't falsely enter CRITICAL due to unrelated IDE RAM.
-    const processRss = process.memoryUsage().rss;
-    const targetBudgetBytes = 2 * 1024 * 1024 * 1024;
-    const processRatio = processRss / targetBudgetBytes;
-    const effectiveMemRatio =
-      process.env.NODE_ENV === 'production' ? memoryRatio : processRatio;
+    const effectiveMemRatio = apiMemoryPressure(
+      process.memoryUsage.rss(),
+      process.constrainedMemory(),
+      process.env.NODE_ENV === 'production' ? memoryRatio : 0,
+    );
 
     return this.pressureMonitor.evaluate(effectiveMemRatio, inFlightRatio);
   }

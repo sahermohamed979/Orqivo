@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { validateEnv, type EnvConfig } from '../../config/env.schema.js';
-import { AdmissionService } from './admission.service.js';
+import { AdmissionService, apiMemoryPressure } from './admission.service.js';
 import { PressureMonitor } from './pressure-monitor.js';
 import { BoundedTokenBucketLimiter } from './token-bucket.limiter.js';
 
@@ -12,6 +12,19 @@ function createMockConfig(
     get: (key: keyof EnvConfig) => defaults[key],
   } as ConfigService<EnvConfig, true>;
 }
+
+describe('API memory pressure', () => {
+  const mib = 1024 * 1024;
+  it('keeps the API within its share on a large host or with no detected limit', () => {
+    expect(apiMemoryPressure(450 * mib, 8192 * mib, 0.1)).toBe(0.75);
+    expect(apiMemoryPressure(450 * mib, 0, 0.1)).toBe(0.75);
+  });
+  it('respects tighter cgroups and still sheds when the host is under pressure', () => {
+    expect(apiMemoryPressure(300 * mib, 320 * mib, 0.2)).toBe(0.9375);
+    expect(apiMemoryPressure(50 * mib, 600 * mib, 0.92)).toBe(0.92);
+    expect(apiMemoryPressure(700 * mib, 600 * mib, 0.1)).toBe(1);
+  });
+});
 
 describe('BoundedTokenBucketLimiter', () => {
   it('enforces capacity and returns retryAfterSeconds when exhausted', () => {

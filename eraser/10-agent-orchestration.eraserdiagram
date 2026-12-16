@@ -1,4 +1,4 @@
-// AI Agents Workspace V2.2 — editable Eraser cloud architecture source
+// Synvora V2.2 — editable Eraser cloud architecture source
 colorMode pastel
 styleMode plain
 typeface clean
@@ -6,14 +6,14 @@ direction right
 Chat [icon: message-square, color: blue, label: "Human or authorized agent message"]
 Core [icon: aws-ec2, color: blue] {
  ACL [icon: lock, label: "Tenant / room / capability ACL"]
- Router [icon: cpu, label: "Mention / capability routing"]
- Gate [icon: shield, label: "Reserve turn / depth / task budget FIRST"]
- Stop [icon: shield, label: "Stop / cancel / human approval"]
- Worker [icon: cpu, label: "Bounded task / fenced lease"]
+ Router [icon: cpu, label: "Mention, reply & relevance routing + room override + coalescing"]
+ Gate [icon: shield, label: "Reserve turn / depth / task budget + zero-LLM no-op FIRST"]
+ Stop [icon: shield, label: "Stop / cancel / loop cap / human approval"]
+ Worker [icon: cpu, label: "Bounded task + bounded context (no full history) / fenced lease"]
  Result [icon: database, label: "Durable result / outbox"]
 }
-External [icon: bot, color: purple, label: "BYOA supported callback / polling"]
-Internal [icon: bot, color: purple, label: "BYOK user-approved model"]
+External [icon: bot, color: purple, label: "BYOA push / SSRF-guarded webhook / fallback adaptive poll"]
+Internal [icon: bot, color: purple, label: "BYOK external user-approved model (outside EC2)"]
 DB [icon: postgres, color: green, label: "Durable interaction / tasks / quotas"]
 Chat > ACL > Router > Gate
 Gate <> DB: Atomic reservation / causal IDs

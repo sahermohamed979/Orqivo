@@ -1,4 +1,4 @@
-// AI Agents Workspace V2.2 — AWS Only / proposed baseline
+// Synvora V2.2 — AWS Only / proposed baseline
 colorMode pastel
 styleMode plain
 typeface clean
@@ -13,9 +13,9 @@ Users [color: blue] {
 Core [icon: aws-ec2, color: blue] {
   Auth [icon: lock, label: "Better Auth / Google / passkeys / tenant ACL"]
   StaffGuard [icon: shield, label: "Staff permission / target scope / MFA"]
-  Plans [icon: credit-card, label: "Free / Pro / Business / versioned plans"]
-  Guard [icon: shield, label: "Global admission / resource protection"]
-  Quotas [icon: shield, label: "Atomic customer / workspace / agent reservations"]
+  Plans [icon: credit-card, label: "Free (2 agents max total) / Pro / Business / versions"]
+  Guard [icon: shield, label: "Global admission / resource protection / SSRF guard"]
+  Quotas [icon: shield, label: "Atomic account (2-agent Free) / workspace / agent caps"]
   API [icon: node-js, label: "Chat / agents / tasks / RAG API"]
   Admin [icon: settings, label: "Admin API / feature flags / audit"]
   Monitor [icon: opentelemetry, label: "Aggregated service metrics / Pino"]
@@ -24,7 +24,7 @@ Core [icon: aws-ec2, color: blue] {
 External [color: green] {
   DB [icon: postgres, label: "Plans / entitlements / usage / audit / metrics"]
   R2 [icon: cloudflare, label: "Storage and operations usage"]
-  Redis [icon: database, label: "Cache usage"]
+  Redis [icon: database, label: "Aiven Valkey / cache usage"]
   Kafka [icon: kafka, label: "Consumer lag / event health"]
   Queue [icon: cloudflare, label: "Backlog / failures / DLQ"]
   Sentry [icon: sentry, label: "Errors / sampled traces / no PII"]

@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { vi } from 'vitest';
 import { AppConfigService } from '../../config/app-config.service.js';
 import type { EnvConfig } from '../../config/env.schema.js';
 import { PrismaService } from './prisma.service.js';
@@ -41,6 +42,93 @@ function makeAppConfig(overrides: Partial<EnvConfig> = {}): AppConfigService {
 }
 
 describe('PrismaService lifecycle', () => {
+  it('shares one stalled check across concurrent callers, timeouts and recovery', async () => {
+    vi.useFakeTimers();
+    try {
+      let complete!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        complete = resolve;
+      });
+      const query = vi.fn().mockReturnValueOnce(pending).mockResolvedValue([]);
+      const prisma = new PrismaService(
+        makeAppConfig({
+          DATABASE_URL: 'postgresql://db.example.test/test',
+        }),
+      );
+      vi.spyOn(prisma, 'getClient').mockReturnValue({
+        $queryRaw: query,
+      } as unknown as ReturnType<PrismaService['getClient']>);
+      const checks = Promise.all(
+        Array.from({ length: 32 }, () => prisma.checkHealth()),
+      );
+      await vi.advanceTimersByTimeAsync(201);
+      expect((await checks).every((check) => check.status === 'down')).toBe(
+        true,
+      );
+      await expect(prisma.checkHealth()).resolves.toMatchObject({
+        status: 'down',
+      });
+      expect(query).toHaveBeenCalledTimes(1);
+      complete();
+      await vi.advanceTimersByTimeAsync(1);
+      await expect(prisma.checkHealth()).resolves.toMatchObject({
+        status: 'up',
+      });
+      expect(query).toHaveBeenCalledTimes(2);
+      await prisma.onModuleDestroy();
+      await expect(prisma.checkHealth()).resolves.toMatchObject({
+        status: 'down',
+      });
+      expect(query).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('applies strict TLS and bounded pg options and closes the external pool once', async () => {
+    const prisma = new PrismaService(
+      makeAppConfig({
+        DATABASE_URL: 'postgresql://db.example.test/test?sslmode=require',
+      }),
+    );
+    const client = prisma.getClient();
+    const pool = prisma['pool']!;
+    expect(pool).toMatchObject({
+      options: {
+        max: 3,
+        ssl: { rejectUnauthorized: true, servername: 'db.example.test' },
+        statement_timeout: 10000,
+        query_timeout: 10250,
+        connectionTimeoutMillis: 5000,
+      },
+    });
+    const end = vi.spyOn(pool, 'end');
+    const disconnect = vi.spyOn(client, '$disconnect');
+    await prisma.onModuleDestroy();
+    await prisma.onModuleDestroy();
+    expect(end).toHaveBeenCalledTimes(1);
+    expect(disconnect).toHaveBeenCalledTimes(1);
+    expect(() => prisma.getClient()).toThrow('shutting down');
+  });
+
+  it('passes acquire and execution limits to Prisma and propagates rollback errors', async () => {
+    const prisma = new PrismaService(
+      makeAppConfig({
+        DATABASE_URL: 'postgresql://db.example.test/test',
+      }),
+    );
+    const transaction = vi.fn().mockRejectedValue(new Error('rollback'));
+    vi.spyOn(prisma, 'getClient').mockReturnValue({
+      $transaction: transaction,
+    } as unknown as ReturnType<PrismaService['getClient']>);
+    const work = async () => 1;
+    await expect(prisma.withTransaction(work)).rejects.toThrow('rollback');
+    expect(transaction).toHaveBeenCalledWith(work, {
+      timeout: 10000,
+      maxWait: 5000,
+    });
+  });
+
   it('reports not_configured and throws on getClient when DATABASE_URL is absent', async () => {
     const prisma = new PrismaService(makeAppConfig());
 

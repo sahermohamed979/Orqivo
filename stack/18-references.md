@@ -14,7 +14,7 @@ Use primary docs and actual installed version behavior. Links below are implemen
 - Next.js: https://nextjs.org/docs ; self-hosting: https://nextjs.org/docs/app/guides/self-hosting ; metadata: https://nextjs.org/docs/app/getting-started/metadata-and-og-images
 - NestJS: https://docs.nestjs.com/ ; Fastify: https://fastify.dev/docs/latest/
 - PostgreSQL: https://www.postgresql.org/docs/current/ ; Prisma: https://www.prisma.io/docs ; PgBouncer: https://www.pgbouncer.org/
-- Redis: https://redis.io/docs/latest/ ; Socket.IO: https://socket.io/docs/v4/ ; adapter: https://socket.io/docs/v4/redis-adapter/
+- Valkey / Redis: https://valkey.io/docs/ and https://redis.io/docs/latest/ ; Socket.IO: https://socket.io/docs/v4/ ; adapter: https://socket.io/docs/v4/redis-adapter/ (Valkey-compatible mode)
 - MCP: https://modelcontextprotocol.io/ ; TypeScript SDK: https://github.com/modelcontextprotocol/typescript-sdk ; A2A: https://github.com/a2aproject/A2A
 - OpenClaw: https://docs.openclaw.ai/ ; Claude Code: https://code.claude.com/docs/ ; Codex: https://developers.openai.com/codex/
 - TanStack Query/Virtual: https://tanstack.com/query/latest and https://tanstack.com/virtual/latest ; next-intl: https://next-intl.dev/

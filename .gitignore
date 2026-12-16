@@ -3,7 +3,11 @@ node_modules/
 .pnpm-store/
 stack/
 eraser/
-reports/
+reports/*
+!reports/PHASE-01.1-HARDENING.md
+!reports/DATABASE-COMPATIBILITY.md
+!reports/PERFORMANCE-BASELINE.md
+!reports/IMPLEMENTATION-TRACKER.md
 .START-HERE.md
 # Next.js
 .next/

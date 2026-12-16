@@ -54,11 +54,11 @@ export class ReadinessResponseDto {
   @ApiProperty({ example: '2026-12-14T20:00:00.000Z' })
   timestamp!: string;
 
-  @ApiProperty({ type: ReadinessDependenciesDto })
-  dependencies!: ReadinessDependenciesDto;
+  @ApiPropertyOptional({ type: ReadinessDependenciesDto })
+  dependencies?: ReadinessDependenciesDto;
 
-  @ApiProperty({ type: 'object', additionalProperties: true })
-  admission!: AdmissionMetricsSnapshot;
+  @ApiPropertyOptional({ type: 'object', additionalProperties: true })
+  admission?: AdmissionMetricsSnapshot;
 }
 
 export type HealthResponse = HealthResponseDto;
@@ -81,44 +81,53 @@ export class HealthController {
   }
 
   @Get('live')
-  @ApiOperation({ summary: 'Liveness probe (process only, zero external dependencies)' })
+  @ApiOperation({
+    summary: 'Liveness probe (process only, zero external dependencies)',
+  })
   @ApiOkResponse({ type: HealthResponseDto })
   getLiveness(): HealthResponse {
     return this.buildLiveness();
   }
 
   @Get('ready')
-  @ApiOperation({ summary: 'Readiness probe (admission state and mandatory dependencies)' })
+  @ApiOperation({
+    summary: 'Readiness probe (admission state and mandatory dependencies)',
+  })
   @ApiOkResponse({ type: ReadinessResponseDto })
   @ApiServiceUnavailableResponse({ type: ReadinessResponseDto })
   async getReadiness(): Promise<ReadinessResponse> {
-    const admission = this.admissionService.getMetrics();
+    if (this.admissionService.isDraining()) {
+      throw new ServiceUnavailableException({ status: 'draining' });
+    }
     const database = await this.prismaService.checkHealth(
       this.appConfig.get('HEALTH_CHECK_TIMEOUT_MS'),
     );
-    const dbRequired = this.appConfig.get('DATABASE_REQUIRED');
+    const admission = this.admissionService.getMetrics();
+    const dbRequired =
+      this.appConfig.isProduction() || this.appConfig.get('DATABASE_REQUIRED');
 
     const dbUnhealthy =
       database.status === 'down' ||
       (dbRequired && database.status === 'not_configured');
 
-    const status: ReadinessResponse['status'] = this.admissionService.isDraining()
-      ? 'draining'
-      : dbUnhealthy
-        ? 'unhealthy'
-        : admission.pressure.state === 'OVERLOAD' ||
-            admission.pressure.state === 'CRITICAL'
-          ? 'degraded'
-          : 'ready';
+    const status: ReadinessResponse['status'] =
+      this.admissionService.isDraining()
+        ? 'draining'
+        : dbUnhealthy
+          ? 'unhealthy'
+          : admission.pressure.state === 'OVERLOAD' ||
+              admission.pressure.state === 'CRITICAL'
+            ? 'degraded'
+            : 'ready';
 
     const readiness: ReadinessResponse = {
       status,
       service: 'server',
       timestamp: new Date().toISOString(),
-      dependencies: {
-        database,
-      },
-      admission,
+      ...(!this.appConfig.isProduction() &&
+      this.appConfig.get('NODE_ENV') !== 'staging'
+        ? { dependencies: { database }, admission }
+        : {}),
     };
 
     if (status === 'draining' || status === 'unhealthy') {

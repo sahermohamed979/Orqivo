@@ -49,148 +49,67 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const request = ctx.getRequest<FastifyRequest>();
     const reply = ctx.getResponse<FastifyReply>();
-    const requestId =
-      typeof request.id === 'string' && request.id.length > 0
-        ? request.id
-        : resolveRequestId(request.headers['x-request-id']);
-
-    if (!reply.hasHeader('x-request-id')) {
-      reply.header('x-request-id', requestId);
-    }
-    if (!reply.hasHeader('cache-control')) {
-      reply.header('Cache-Control', 'private, no-store');
-    }
-
-    // Fastify native body-limit / parser errors carry statusCode and code
-    if (!(exception instanceof HttpException) && isRecord(exception)) {
-      const fastifyStatus =
-        typeof exception['statusCode'] === 'number'
-          ? exception['statusCode']
-          : undefined;
-      const fastifyCode =
-        typeof exception['code'] === 'string' ? exception['code'] : undefined;
-
-      if (
-        fastifyCode === 'FST_ERR_CTP_BODY_TOO_LARGE' ||
-        fastifyStatus === HttpStatus.PAYLOAD_TOO_LARGE
-      ) {
-        void reply.status(HttpStatus.PAYLOAD_TOO_LARGE).send({
-          error: {
-            code: 'PAYLOAD_TOO_LARGE',
-            message: 'Request payload exceeds allowed size limit',
-            statusCode: HttpStatus.PAYLOAD_TOO_LARGE,
-            requestId,
-            timestamp: new Date().toISOString(),
-          },
-        });
-        return;
-      }
-
-      if (fastifyStatus !== undefined && fastifyStatus >= 400 && fastifyStatus < 500) {
-        void reply.status(fastifyStatus).send({
-          error: {
-            code: statusToErrorCode(fastifyStatus),
-            message:
-              typeof exception['message'] === 'string'
-                ? exception['message']
-                : 'Bad request',
-            statusCode: fastifyStatus,
-            requestId,
-            timestamp: new Date().toISOString(),
-          },
-        });
-        return;
-      }
-    }
-
-    if (exception instanceof HttpException) {
-      const statusCode = exception.getStatus();
-      const rawResponse = exception.getResponse();
-
-      // Preserve protocol-specific payloads (e.g. readiness 503 snapshot, admission 429/503)
-      if (isRecord(rawResponse) && this.isProtocolPayload(rawResponse)) {
-        void reply.status(statusCode).send(rawResponse);
-        return;
-      }
-
-      const code =
-        isRecord(rawResponse) && typeof rawResponse['code'] === 'string'
-          ? rawResponse['code']
-          : statusToErrorCode(statusCode);
-
-      const message = this.extractHttpMessage(rawResponse, exception.message);
-      const details =
-        isRecord(rawResponse) && Array.isArray(rawResponse['issues'])
-          ? { issues: rawResponse['issues'] }
-          : undefined;
-
-      void reply.status(statusCode).send({
-        error: {
-          code,
-          message,
-          statusCode,
-          requestId,
-          timestamp: new Date().toISOString(),
-          ...(details ? { details } : {}),
-        },
+    if (reply.sent || reply.raw?.destroyed || reply.raw?.headersSent) return;
+    const requestId = resolveRequestId(request.id);
+    reply.header('x-request-id', requestId);
+    reply.header('Cache-Control', 'private, no-store');
+    const http = exception instanceof HttpException;
+    const raw = http ? exception.getResponse() : undefined;
+    const native = !http && isRecord(exception) ? exception : undefined;
+    const status = http
+      ? exception.getStatus()
+      : native?.code === 'FST_ERR_CTP_BODY_TOO_LARGE'
+        ? 413
+        : typeof native?.statusCode === 'number' &&
+            Number.isInteger(native.statusCode) &&
+            native.statusCode >= 400 &&
+            native.statusCode < 500
+          ? native.statusCode
+          : 500;
+    const restricted = ['production', 'staging'].includes(
+      this.appConfig.get('NODE_ENV'),
+    );
+    if (
+      status === 503 &&
+      isRecord(raw) &&
+      (raw.status === 'draining' || raw.status === 'unhealthy')
+    ) {
+      void reply.header('Retry-After', '1').status(503).send({
+        status: raw.status,
+        service: 'server',
+        timestamp: new Date().toISOString(),
       });
       return;
     }
-
-    const isRestrictedEnv =
-      this.appConfig.get('NODE_ENV') === 'production' ||
-      this.appConfig.get('NODE_ENV') === 'staging';
-
-    const errorMessage =
-      exception instanceof Error ? exception.message : 'Unexpected server error';
-
-    this.logger.error(
-      `Unhandled error [${requestId}]: ${errorMessage}`,
-      exception instanceof Error ? exception.stack : undefined,
-    );
-
-    void reply.status(HttpStatus.INTERNAL_SERVER_ERROR).send({
+    if (status >= 500) this.logger.error('Request failed [' + requestId + ']');
+    const validation =
+      status === 400 && isRecord(raw) && raw.code === 'VALIDATION_ERROR';
+    const code = validation ? 'VALIDATION_ERROR' : statusToErrorCode(status);
+    const message = validation
+      ? 'Request validation failed'
+      : status === 413
+        ? 'Request payload exceeds allowed size limit'
+        : status === 503
+          ? 'Service unavailable'
+          : status >= 500
+            ? 'Internal server error'
+            : status === 404
+              ? 'Not found'
+              : 'Request rejected';
+    void reply.status(status).send({
       error: {
-        code: 'INTERNAL_SERVER_ERROR',
-        message: isRestrictedEnv ? 'Internal server error' : errorMessage,
-        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        code,
+        message,
+        statusCode: status,
         requestId,
         timestamp: new Date().toISOString(),
+        ...(!restricted &&
+        validation &&
+        isRecord(raw) &&
+        Array.isArray(raw.issues)
+          ? { details: { issues: raw.issues } }
+          : {}),
       },
     });
-  }
-
-  private isProtocolPayload(payload: Record<string, unknown>): boolean {
-    if (
-      payload['status'] === 'draining' ||
-      payload['status'] === 'degraded' ||
-      payload['status'] === 'unhealthy'
-    ) {
-      return true;
-    }
-    if (
-      typeof payload['error'] === 'string' &&
-      typeof payload['retryAfterSeconds'] === 'number'
-    ) {
-      return true;
-    }
-    return false;
-  }
-
-  private extractHttpMessage(
-    rawResponse: string | object,
-    fallback: string,
-  ): string {
-    if (typeof rawResponse === 'string') {
-      return rawResponse;
-    }
-    if (isRecord(rawResponse)) {
-      const msg = rawResponse['message'];
-      if (typeof msg === 'string') return msg;
-      if (Array.isArray(msg) && msg.length > 0) {
-        return msg.map((item) => String(item)).join('; ');
-      }
-    }
-    return fallback;
   }
 }

@@ -70,6 +70,19 @@ export class QuotaService {
   // Keep reads, checks and commit synchronous in this local adapter. Replays
   // identify existing work and must never dispatch a second execution.
   async reserve(input: ReserveQuotaInput): Promise<ReserveQuotaResult> {
+    if (
+      !input ||
+      typeof input.metric !== 'string' ||
+      !Object.hasOwn(getPlanVersion('free').entitlements, input.metric)
+    ) {
+      return {
+        allowed: false,
+        statusCode: 400,
+        reason: 'invalid_reservation',
+        effectiveLimit: 0,
+        used: 0,
+      };
+    }
     const { workspaceId, operationId, metric, amount, windowKey } = input;
     const now = input.nowMs ?? Date.now();
     const lease = input.leaseDurationMs ?? 30_000;
@@ -81,6 +94,7 @@ export class QuotaService {
       !Number.isSafeInteger(amount) ||
       amount <= 0 ||
       !Number.isSafeInteger(now) ||
+      now < 0 ||
       !Number.isSafeInteger(lease) ||
       lease <= 0 ||
       !Number.isSafeInteger(now + lease) ||
@@ -246,6 +260,8 @@ export class QuotaService {
       operationId,
     );
     if (!reservation || reservation.status !== 'reserved') return reservation;
+    if (!Number.isSafeInteger(nowMs) || nowMs < reservation.createdAtMs)
+      throw new RangeError('Invalid settlement time');
     if (reservation.expiresAtMs <= nowMs)
       return this.settle(reservation, 'expired', 0);
     if (

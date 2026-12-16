@@ -12,10 +12,10 @@ Proposed `/[locale]/owner/**` private dashboard, optionally separate `admin.<dom
 ## Dashboard sections
 | View | Data and controls |
 |---|---|
-| Overview | total users, workspaces, agents, active connections, message throughput, service health, aggregate usage |
-| Accounts/workspaces | search/paginated metadata, status, plan/quota, suspend/reactivate with reason; deletion workflow with confirmation |
-| Agent operations | provider compatibility, last heartbeat, trigger mode, failure count, pause/revoke with audit; no token display |
-| Infrastructure | AWS CPU/RAM/disk and credit runway; future Oracle status, API P95, DB pool, Redis/queue lag, retries/DLQ, Cloudflare usage, backup status |
+| Overview | total users, workspaces, agents (including account-level Free 2-agent total enforcement), active connections, message throughput, service health, aggregate usage |
+| Accounts/workspaces | search/paginated metadata, status, plan/account quota, suspend/reactivate with reason; deletion workflow with confirmation |
+| Agent operations | provider compatibility, last heartbeat, event-driven wake-up webhook health vs fallback polling, AI provider outage indicators, failure count, pause/revoke with audit; no token display |
+| Infrastructure | AWS CPU/RAM/disk and credit runway; future Oracle status, API P95, DB pool, Aiven Valkey/queue lag, retries/DLQ, Cloudflare usage, backup status |
 | RAG/memory quality | ingestion failures, storage/embedding usage, aggregate retrieval/abstention metrics, review counts; no private content by default |
 | Abuse/security | rate-limit events, suspicious login, reports, audit history, revoke compromised access, emergency automation pause |
 | Product/config | feature flags, plan quotas, maintenance status, provider enablement, release/compatibility info |

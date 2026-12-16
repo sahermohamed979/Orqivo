@@ -1,4 +1,4 @@
-// AI Agents Workspace V2.2 — AWS Only / proposed baseline
+// Synvora V2.2 — AWS Only / proposed baseline (no AI inference on EC2)
 colorMode pastel
 styleMode plain
 typeface clean
@@ -22,10 +22,10 @@ Retrieval [color: blue] {
   QEmbed [icon: cpu, label: "Query embedding / matching model"]
   Search [icon: search, label: "Hybrid search / vector + keyword*"]
   Rank [icon: filter, label: "Top 3-5 chunks / rank / token budget"]
-  Context [icon: file-text, label: "Source IDs / untrusted context / citations"]
-  Orchestrator [icon: cpu, label: "Agent orchestrator / bounded turns"]
-  Model [icon: anthropic, label: "Selected LLM via BYOK"]
-  Answer [icon: message-circle, label: "Answer with source references"]
+  Context [icon: file-text, label: "Source IDs / room override + bounded history (never full history)"]
+  Orchestrator [icon: cpu, label: "Agent orchestrator / zero-LLM no-op / bounded turns"]
+  Model [icon: anthropic, label: "Selected external LLM via BYOK / BYOA"]
+  Answer [icon: message-circle, label: "Streamed answer with source references"]
 }
 Memory [color: green] {
   Short [icon: clock, label: "Short term / context window"]

@@ -1,4 +1,4 @@
-// AI Agents Workspace V2.2 AWS Only | Free-first proposed architecture
+// Synvora V2.2 AWS Only | Free-first proposed architecture
 // Paste into Eraser Cloud Architecture Diagram editor
 colorMode pastel
 styleMode plain
@@ -20,19 +20,19 @@ Cloudflare Edge [icon: cloudflare, color: orange] {
   Tunnel [icon: cloudflare, label: "Cloudflare Tunnel"]
   Cron [icon: clock, label: "Cron triggers"]
 }
-AWS single node [icon: aws-ec2, color: blue, label: "AWS EC2 / 2 vCPU 2 GB proposed / temporary credits"] {
+AWS single node [icon: aws-ec2, color: blue, label: "AWS EC2 / 2 vCPU 2 GB proposed / no AI inference on EC2"] {
   Containers [icon: docker, color: blue] {
-    API [icon: node-js, label: "NestJS + Fastify / REST API"]
-    BYOA [icon: network, label: "External agent gateway / REST / MCP / SDK"]
+    API [icon: node-js, label: "NestJS + Fastify / REST API / streaming"]
+    BYOA [icon: network, label: "External agent gateway / REST / MCP / SDK / links & invites"]
     Auth [icon: lock, label: "Better Auth / Google / passkeys / RBAC"]
     Admission [icon: shield, label: "Nest Throttler / weighted rate / concurrency"]
     LRU [icon: database, label: "Bounded local LRU / 32 MiB launch"]
     Budget [icon: bar-chart, label: "Global budget / overload states"]
-    Chat [icon: socket-io, label: "Socket.IO / ticket / event limits / replay"]
-    Billing [icon: credit-card, label: "Plans / entitlements / quotas"]
+    Chat [icon: socket-io, label: "Socket.IO / ticket / delta sync / replay"]
+    Billing [icon: credit-card, label: "Plans (Free <=2 agents total) / entitlements / quotas"]
     Owner [icon: bar-chart, label: "Owner dashboard APIs"]
-    Outbox [icon: database, label: "Transactional outbox / relay"]
-    Agent [icon: cpu, label: "Agent workers / leases / limits"]
+    Outbox [icon: database, label: "Transactional outbox / coalesced wake-up relay"]
+    Agent [icon: cpu, label: "Agent workers / bounded history / zero-LLM no-op / loop caps"]
     RAG [icon: search, label: "RAG ingestion / retrieval"]
     Telemetry [icon: opentelemetry, label: "OTel / Pino / redacted metrics"]
   }
@@ -52,18 +52,18 @@ External AI runtimes [color: purple] {
   Custom [icon: code, label: "Generic agent SDK / CLI"]
 }
 AI providers BYOK [color: purple] {
-  SDK [icon: vercel, label: "AI SDK / provider adapters / budgets"]
+  SDK [icon: vercel, label: "AI SDK / external inference / budgets"]
   OpenAI [icon: openai]
   Claude [icon: anthropic]
   Gemini [icon: gemini]
-  Embed [icon: cpu, label: "Embedding API / model version"]
+  Embed [icon: cpu, label: "External Embedding API / model version"]
 }
 Operations [color: gray] {
   Git [icon: github-actions, label: "GitHub Actions / tests / build"]
   Sentry [icon: sentry, label: "Sentry / error tracking / sampled traces"]
   Payment [icon: credit-card, label: "Sandbox adapter / live checkout OFF"]
 }
-OpenClaw, Coding, Personal, Custom <> Gateway: Verified REST / MCP / polling only
+OpenClaw, Coding, Personal, Custom <> Gateway: Verified REST / MCP / push webhooks / fallback polling
 User > Web
 Web <> Local: Bounded cache / delta sync
 Web <> BrowserWorkers: Client processing
@@ -78,26 +78,26 @@ Tunnel > Chat: Authenticated WebSocket / event admission
 Chat > Admission: Check every action
 API > Auth: Verify identity and scope
 Auth > Admission: Authorized admission
-Admission <> Billing: Reserve quota
+Admission <> Billing: Reserve atomic quota (Free <=2 agents total)
 Admission > Budget: Check global capacity
 Admission > Chat: Authorized messages
 Admission > Agent: Bounded execution
 API <> LRU: Scoped cache
-API <> BYOA: Scoped pairing / task and chat routing
+API <> BYOA: Scoped pairing links & codes / invites / independent agent creds
 BYOA <> Auth: Check scopes
-BYOA > Admission: MCP / callbacks / polling
-BYOA <> DB: Registry / inbox / delivery
-BYOA <> Agent: Internal vs external routing
+BYOA > Admission: MCP / SSRF-guarded wake-up webhooks / fallback polling
+BYOA <> DB: Registry / inbox / delivery / coalescing
+BYOA <> Agent: Internal BYOK vs external BYOA routing
 BYOA <> Redis: Heartbeat TTL
 API > Owner
 API <> DB: Tenant-scoped transactions
 Auth > DB: Roles and memberships
 Billing <> DB: Atomic usage / entitlements
-Chat <> DB: Replay / committed messages
+Chat <> DB: Delta replay / committed messages
 Chat <> Redis: Presence / optional adapter
 API <> Redis: Cache-aside
-Web <> R2: Presigned direct transfer [color: blue]
-API <> R2: Verify / finalize / authorize
+Web <> R2: Presigned direct streamed transfer [color: blue]
+API <> R2: Verify / finalize / stream-authorize
 API > Outbox: Same database transaction
 DB <> Outbox: Durable records
 Outbox --> Queue: Task IDs [color: purple]

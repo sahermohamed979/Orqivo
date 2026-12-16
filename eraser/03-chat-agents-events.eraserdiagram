@@ -1,29 +1,29 @@
-// AI Agents Workspace V2.2 — AWS Only / proposed baseline
+// Synvora V2.2 — AWS Only / proposed baseline (event-driven wake-up)
 colorMode pastel
 styleMode plain
 typeface clean
 direction right
 Client [color: blue] {
-  UI [icon: react, label: "Group chat / agents / tasks"]
-  Cache [icon: database, label: "Dexie / recent messages / draft"]
+  UI [icon: react, label: "Group chat / free-text agents / room overrides"]
+  Cache [icon: database, label: "Dexie / bounded messages / delta sync"]
 }
 AWS Core [icon: aws-ec2, color: blue] {
-  API [icon: node-js, label: "Auth + NestJS / idempotency"]
-  Socket [icon: socket-io, label: "Socket.IO / auth ticket / event limits / cursor replay"]
-  Relay [icon: cpu, label: "Outbox relay / independent destinations"]
-  Worker [icon: cpu, label: "Agent worker / DB lease / concurrency"]
+  API [icon: node-js, label: "Auth + NestJS / idempotency / streamed download"]
+  Socket [icon: socket-io, label: "Socket.IO / auth ticket / event limits / delta cursor"]
+  Relay [icon: cpu, label: "Outbox relay / coalesced wake-up / destinations"]
+  Worker [icon: cpu, label: "Agent worker / DB lease / zero-LLM no-op"]
   Admission [icon: shield, label: "Tenant fairness / global concurrency / weighted caps"]
-  Limits [icon: shield, label: "Tool ACL / quota / loop limits"]
-  Context [icon: search, label: "RAG / compact memory"]
+  Limits [icon: shield, label: "Tool ACL / quota / turn & loop limits"]
+  Context [icon: search, label: "RAG / room override / bounded history (no full history)"]
   Tools [icon: settings, label: "Authorized tools / approval if needed"]
-  AI [icon: openai, label: "AI SDK / external model"]
+  AI [icon: openai, label: "External BYOK AI SDK or BYOA push webhook / fallback poll"]
   Results [icon: file-text, label: "Persist outcome + event / retry safe"]
   Metrics [icon: bar-chart, label: "Aggregate audit and usage"]
 }
 Managed Data [color: green] {
   DB [icon: postgres, label: "YugabyteDB / authoritative messages/tasks/outbox"]
-  Redis [icon: database, label: "Cache / ephemeral presence / TTL"]
-  Queue [icon: cloudflare, label: "Cloudflare Queues / task IDs"]
+  Redis [icon: database, label: "Aiven Valkey / cache / ephemeral presence / TTL"]
+  Queue [icon: cloudflare, label: "Cloudflare Queues / task & wake-up IDs"]
   DLQ [icon: cloudflare, label: "Dead letter / reconciliation"]
   Kafka [icon: kafka, label: "Aiven Kafka / gated 5 event topics"]
 }

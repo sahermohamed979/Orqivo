@@ -25,7 +25,10 @@ for (const { locale, dir, messages, width, other } of [
       return route.abort();
     });
 
-    await page.goto(`/${locale}`);
+    const response = await page.goto(`/${locale}`);
+    expect(response?.status()).toBe(200);
+    expect(response?.headers()["cache-control"] ?? "").not.toContain("immutable");
+    await expect(page).toHaveTitle("Synvora");
     await expect(page.locator("html")).toHaveAttribute("dir", dir);
     await expect(page.getByRole("heading", { name: messages.heroHeading })).toBeVisible();
     await expect(page).toHaveTitle(messages.appTitle);
@@ -37,7 +40,7 @@ for (const { locale, dir, messages, width, other } of [
     expect(asset.headers()["cache-control"]).toContain("immutable");
     await expect(page.getByText(messages.simulation)).toBeVisible();
     await expect(page.getByText(messages.checkApi)).toHaveCount(0);
-    await page.getByRole("link", { name: messages.tryDemo }).click();
+    await page.getByRole("link", { name: messages.tryDemo }).press("Enter");
     await expect(page).toHaveURL(`/${locale}/demo`);
     await expect(page.getByText(messages.simulation)).toBeVisible();
     const demo = messages.demo;
@@ -65,3 +68,12 @@ for (const { locale, dir, messages, width, other } of [
     expect(unexpected).toEqual([]);
   });
 }
+
+test("private route prefixes reject indexing and shared caching without redirects", async ({ request }) => {
+  for (const path of ["/ar/owner", "/en/app", "/ar/auth", "/api/v1/probe", "/socket.io/", "/socket.io", "/mcp", "/mcp/tools"]) {
+    const headers = (await request.get(path, { maxRedirects: 0 })).headers();
+    expect(headers.location, path).toBeUndefined();
+    expect(headers["cache-control"], path).toContain("no-store");
+    expect(headers["x-robots-tag"], path).toContain("noindex");
+  }
+});

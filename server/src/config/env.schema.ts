@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import { z } from 'zod';
 
 // Production and local development share the conservative launch profile.
@@ -16,12 +17,14 @@ const optionalBooleanStringSchema = z
   .transform((value) => (value === undefined ? undefined : value === 'true'));
 
 const optionalNonEmptyString = z.preprocess(
-  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  (value) =>
+    typeof value === 'string' && value.trim() === '' ? undefined : value,
   z.string().min(1).optional(),
 );
 
 const optionalUrl = z.preprocess(
-  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  (value) =>
+    typeof value === 'string' && value.trim() === '' ? undefined : value,
   z.string().url().optional(),
 );
 
@@ -125,22 +128,49 @@ export const envSchema = z
     OBSERVE_APP_SECRET: optionalNonEmptyString,
   })
   .superRefine((data, ctx) => {
+    if (!validTrustProxy(data.TRUST_PROXY)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['TRUST_PROXY'],
+        message: 'Use false or explicit trusted IPs and CIDRs',
+      });
+    }
+    const allowed = parseCorsOrigins(data.CORS_ORIGIN);
+    if (
+      !allowed.length ||
+      allowed.some((origin) => {
+        try {
+          const url = new URL(origin);
+          return (
+            !['http:', 'https:'].includes(url.protocol) ||
+            origin !== url.origin ||
+            origin.includes('*') ||
+            (data.NODE_ENV === 'production' && url.protocol !== 'https:')
+          );
+        } catch {
+          return true;
+        }
+      })
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['CORS_ORIGIN'],
+        message: 'Use exact web origins and HTTPS in production',
+      });
+    if (data.DATABASE_URL && !validDatabaseUrl(data.DATABASE_URL)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['DATABASE_URL'],
+        message:
+          'Expected PostgreSQL URL with a database name and supported TLS options',
+      });
+    }
     if (data.NODE_ENV === 'production') {
-      const origins = parseCorsOrigins(data.CORS_ORIGIN);
-      if (origins.length === 0 || origins.includes('*')) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['CORS_ORIGIN'],
-          message:
-            'Production CORS_ORIGIN must list explicit origins without wildcard *',
-        });
-      }
-      if (data.DATABASE_REQUIRED && !data.DATABASE_URL) {
+      if (!data.DATABASE_URL) {
         ctx.addIssue({
           code: 'custom',
           path: ['DATABASE_URL'],
-          message:
-            'DATABASE_URL is required in production when DATABASE_REQUIRED=true',
+          message: 'DATABASE_URL is mandatory in production',
         });
       }
       if (data.OTEL_ENABLED && !data.OTEL_EXPORTER_OTLP_ENDPOINT) {
@@ -166,6 +196,8 @@ export const envSchema = z
 
     return {
       ...data,
+      DATABASE_REQUIRED:
+        data.NODE_ENV === 'production' || data.DATABASE_REQUIRED,
       LOG_LEVEL: data.LOG_LEVEL ?? defaultLogLevel,
       API_DOCS_ENABLED: data.API_DOCS_ENABLED ?? defaultApiDocsEnabled,
     };
@@ -193,15 +225,44 @@ export function parseCorsOrigins(raw: string): string[] {
     .filter((origin) => origin.length > 0);
 }
 
-export function parseTrustProxy(raw: string): boolean | string | string[] {
-  const trimmed = raw.trim();
-  if (trimmed === 'true') return true;
-  if (trimmed === 'false') return false;
-  if (trimmed.includes(',')) {
-    return trimmed
-      .split(',')
-      .map((entry) => entry.trim())
-      .filter((entry) => entry.length > 0);
+function validDatabaseUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (
+      ['postgres:', 'postgresql:'].includes(url.protocol) &&
+      !!url.hostname &&
+      /^\/[^/]+$/.test(url.pathname) &&
+      !url.hash &&
+      [...url.searchParams].every(
+        ([key, val]) =>
+          url.searchParams.getAll(key).length === 1 &&
+          ((key === 'sslmode' && ['require', 'verify-full'].includes(val)) ||
+            (key === 'schema' && val === 'public')),
+      )
+    );
+  } catch {
+    return false;
   }
-  return trimmed;
+}
+
+function validTrustProxy(raw: string): boolean {
+  return (
+    raw === 'false' ||
+    raw.split(',').every((entry) => {
+      const [address, prefix, ...extra] = entry.trim().split('/');
+      const family = isIP(address ?? '');
+      return (
+        family !== 0 &&
+        extra.length === 0 &&
+        (prefix === undefined ||
+          (/^[1-9]\d{0,2}$/.test(prefix) &&
+            Number(prefix) <= (family === 4 ? 32 : 128)))
+      );
+    })
+  );
+}
+
+export function parseTrustProxy(raw: string): false | string[] {
+  if (!validTrustProxy(raw)) throw new Error('Invalid TRUST_PROXY');
+  return raw === 'false' ? false : raw.split(',').map((ip) => ip.trim());
 }

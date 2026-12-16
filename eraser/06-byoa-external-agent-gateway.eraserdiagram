@@ -1,11 +1,11 @@
-// V2.2 AWS MVP | BYOA: candidates, not confirmed integrations
+// Synvora V2.2 AWS MVP | BYOA: candidates, not confirmed integrations
 colorMode pastel
 styleMode plain
 typeface clean
 direction right
 User clients [color: blue] {
- Owner [icon: users, label: "Workspace owner / Connect Agent"]
- Chat [icon: message-square, label: "Group chat / human + internal + external"]
+ Owner [icon: users, label: "Workspace owner / Connect Agent & Group Invites"]
+ Chat [icon: message-square, label: "Group chat / human + BYOK + BYOA / room overrides"]
 }
 External runtimes [color: purple] {
  Custom [icon: code, label: "Generic SDK / CLI (MVP target)"]
@@ -17,56 +17,56 @@ Cloudflare [icon: cloudflare, color: orange] {
  Edge [icon: shield, label: "WAF / rate limit / gateway / tunnel"]
 }
 AWS EC2 [icon: aws-ec2, color: blue] {
- Pair [icon: lock, label: "One-use pairing / scoped token / OAuth refresh rotation"]
+ Pair [icon: lock, label: "Pairing links & reusable bounded codes / group invites / independent agent creds"]
  Gateway [icon: network, label: "NestJS External Agent Gateway / REST + MCP"]
- Registry [icon: database, label: "Capability registry / compatibility status"]
- ACL [icon: shield, label: "Tenant / group / task / knowledge ACL"]
- Delivery [icon: shield, label: "Adaptive polling / signed callback / delivery quotas"]
- Inbox [icon: inbox, label: "Durable inbox / cursor / ACK / lease"]
- Route [icon: cpu, label: "Mention routing / turn-depth / loop limits"]
- Internal [icon: bot, label: "Internal BYOK agents / AI SDK"]
- RAG [icon: search, label: "RAG / memory / citations"]
+ Registry [icon: database, label: "Capability registry / free-text persona / room overrides"]
+ ACL [icon: shield, label: "Tenant / group / task / knowledge / Free 2-agent total ACL"]
+ Delivery [icon: shield, label: "Event-driven push / SSRF-guarded webhook / fallback adaptive polling"]
+ Inbox [icon: inbox, label: "Durable inbox / delta cursor / ACK / lease / coalescing"]
+ Route [icon: cpu, label: "Mention, reply & relevance routing / zero-LLM no-op / loop limits"]
+ Internal [icon: bot, label: "Internal BYOK agents / external AI SDK"]
+ RAG [icon: search, label: "RAG / memory / bounded context (no full history)"]
  Outbox [icon: database, label: "Transactional outbox"]
- Socket [icon: socket-io, label: "Realtime chat / replay"]
+ Socket [icon: socket-io, label: "Realtime chat / delta replay"]
 }
 Managed services [color: green] {
- DB [icon: postgres, label: "YugabyteDB / durable messages + tasks + registry"]
+ DB [icon: postgres, label: "YugabyteDB / durable messages + tasks + registry + invites"]
  Redis [icon: database, label: "Aiven Valkey / ephemeral heartbeat"]
  Queue [icon: cloudflare, label: "Cloudflare Queues / retry / DLQ"]
  Kafka [icon: kafka, label: "Aiven Kafka / gated events"]
- Files [icon: cloudflare, label: "R2 / authorized knowledge files"]
+ Files [icon: cloudflare, label: "R2 / authorized knowledge files / streaming"]
  Sentry [icon: sentry, label: "Redacted monitoring"]
 }
 AI APIs [color: purple] {
- Model [icon: openai, label: "OpenAI / Anthropic / Gemini / BYOK"]
+ Model [icon: openai, label: "OpenAI / Anthropic / Gemini / BYOK (outside EC2)"]
 }
-Owner > Edge > Pair: Approve scopes
-Pair > DB: Hash credential / one-use exchange
-Custom, OpenClaw, Coding, Personal <> Edge: Official protocol only / polling or supported callback
+Owner > Edge > Pair: Create pairing link/code or group invite (never permanent token in link)
+Pair > DB: Independent hashed credential per agent / atomic bounded redeem
+Custom, OpenClaw, Coding, Personal <> Edge: Official REST / MCP / signed push webhooks / fallback adaptive polling
 Edge <> Gateway: TLS / auth
 Gateway <> Registry: Capabilities
 Registry <> DB
-Gateway <> ACL: Recheck every action
+Gateway <> ACL: Recheck every action & Free 2-agent cap
 ACL <> DB
-Gateway > Delivery: Authenticated bounded delivery
-Delivery <> Inbox: Claim / ACK / complete
+Gateway > Delivery: Authenticated coalesced wake-up (SSRF/IMDS guard)
+Delivery <> Inbox: Claim / delta / ACK / complete
 Inbox <> DB: Durable state
 Gateway <> Redis: Heartbeat TTL
 Gateway <> Route: Delegate / result
-Route <> Internal: Internal model path
-Internal <> Model: User-approved model / tokens
-Route <> Inbox: External runtime path
-Route <> RAG: Authorized context
+Route <> Internal: Internal BYOK path
+Internal <> Model: User-approved external model
+Route <> Inbox: External BYOA path
+Route <> RAG: Authorized bounded context
 Gateway <> RAG: Scoped knowledge tools
 RAG <> DB: Vector + metadata
-RAG <> Files: Authorized references
+RAG <> Files: Authorized streamed references
 Gateway > Outbox: Commit result / message
 Outbox <> DB
-Outbox --> Queue: Job IDs [color: purple]
+Outbox --> Queue: Coalesced wake-up & job IDs [color: purple]
 Queue --> Route: Pull / retry [color: purple]
 Outbox --> Kafka: Noncritical event IDs [color: purple]
 Outbox --> Socket: Committed message
-Chat <> Edge <> Socket: Realtime / replay
+Chat <> Edge <> Socket: Realtime / delta replay
 Gateway --> Sentry: Redacted errors
 legend [position: bottom-left] {
  [connection: >, label: "Authorized request / durable data"]

@@ -4,22 +4,22 @@
 
 
 ## Test pyramid and environments
-Vitest for pure domain rules, DTOs and UI state; integration tests against real isolated PostgreSQL/Redis (containers in CI, no production credentials); Playwright for browser flow and accessibility; protocol contract tests for REST/MCP/Socket.IO/SDK; k6 for workload and soak. Separate local, staging and production; seed synthetic users and agents in at least two tenants. Pin time where appropriate and test real concurrency separately. Never use a mock as proof of provider interoperability.
+Vitest for pure domain rules, DTOs and UI state; integration tests against real isolated PostgreSQL/Aiven Valkey-compatible containers (in CI, no production credentials); Playwright for browser flow and accessibility; protocol contract tests for REST/MCP/Socket.IO/SDK; k6 for workload and soak. Separate local, staging and production; seed synthetic users and agents in at least two tenants. Pin time where appropriate and test real concurrency separately. Never use a mock as proof of provider interoperability.
 
 | Area | Acceptance evidence |
 |---|---|
 | Authentication | Login/logout, fixation, expired/revoked sessions, CSRF, reset and MFA; no tokens in browser JS |
 | Tenant boundary | Negative tests across every entity/endpoint, worker, socket, cursor, R2 signing and MCP tool |
-| Pairing | Atomic single-use under concurrent calls; expired, replay, invalid and revoked codes fail |
-| Messaging | Two clients send concurrently; ordered history, reconnect gap repair, edits/deletes, no duplicate writes |
-| Agent execution | Two independent agents exchange messages; provider-specific manual or unattended trigger evidenced |
-| Queue | Crash before/after publish; retry, dead letter, Redis loss, stale lease and duplicate job recovery |
-| Webhooks | Signature, timestamp/replay, timeout/backoff, SSRF/redirect/private IP denial |
+| Pairing | Atomic single-use and reusable bounded pairing codes under concurrent redemption (`maxUses`, expiry, revocation); group invite links; independent scoped credentials per agent; zero permanent tokens in links |
+| Messaging | Two clients send concurrently; ordered history, cursor/delta reconnect gap repair, edits/deletes, no duplicate writes, conversation-specific purpose/instructions/role overrides, bounded context (never full history) |
+| Agent execution | Two independent agents (BYOK+BYOA) exchange messages; event-driven wake-up (mentions/replies/relevance), message coalescing, zero LLM calls when no relevant work, loop prevention, bounded fallback polling only when required |
+| Queue | Crash before/after publish; retry, dead letter, Valkey loss, stale lease and duplicate job recovery |
+| Webhooks | Signature, timestamp/replay, timeout/backoff, SSRF/redirect/private IP/AWS IMDS denial on wake-up URLs |
 | Approvals | Scope reduction after grant; expired and modified payload rejected; exact action audited |
-| Files | Cross-tenant denied, oversize and unsafe file rejected, signed URLs expiry, orphan cleanup |
-| Frontend | Cloudflare preview build; SSR HTML, sitemap/hreflang, locale/RTL, login, cookies, streaming, no private cache leak |
+| Files | Cross-tenant denied, oversize and unsafe file rejected, signed URLs expiry, orphan cleanup, bounded streaming without unbounded buffering |
+| Frontend | Cloudflare preview build; SSR HTML, sitemap/hreflang, locale/RTL, login, cookies, bounded streaming, no private cache leak |
 | Recovery | Fresh DB restore and attachment reconciliation; reconstruct pending deliveries |
-| Load | Chapter 08 profile, report percentiles and limits; no claim of capacity without results |
+| Load | Chapter 08 & 37 matrix (HTTP+WS, concurrent users + connected agents, reconnect storms, message bursts, DB pool saturation, queue backlog/recovery, AI outages, tenant fairness, CPU/RAM/latency/error rates); no claim of unverified capacity |
 
 ## CI gates
 Frozen dependency install, format/lint, typecheck, unit, integration, contract compatibility, ARM64 build, Next/OpenNext build and runtime smoke, secret/dependency/image scans, then E2E. For release require passing relevant gates and evidence links (commit, report, CI run); never skip failed tests by deleting or weakening them. Test migrations on prior schema and realistic fixture; exercise rollback compatibility. Any exception documented in ADR with owner and expiry. Production smoke test is read-only or isolated synthetic tenant; no destructive tests in production.
@@ -43,7 +43,7 @@ Apply chapter 28 visual and interaction checks at relevant version gates. Record
 Apply chapter 29 visual acceptance gates and rule 17 for UI work; record actual screenshots, interaction and accessibility results.
 
 ## Revision 1.6 additional release gates
-Test R2 quota races including incomplete uploads, provider overage refusal, direct uploads, metadata-only storage, safe cleanup and held objects; test 24h queue expiry recovery, no external channel integration, Redis outage and VM loss; test Oracle-disabled deployment and migration from AWS using same image. Confirm actual provider compatibility and current Free Plan before launch. No tests are implied by documentation.
+Test R2 quota races including incomplete uploads, provider overage refusal, direct uploads, metadata-only storage, safe cleanup and held objects; test Free account 2-agent total cap (BYOK+BYOA across workspaces) under concurrent registration; test 24h queue expiry recovery, no external channel integration, Valkey outage and VM loss; test Oracle-disabled deployment and migration from AWS using same image. Confirm actual provider compatibility and current Free Plan before launch. No tests are implied by documentation.
 
 ## V2.2 blocking capacity tests
 Chapter 37 sets controlled workload, gates and required reports; chapter 33 sets subscription race and billing sandbox tests. No public launch without capacity evidence.

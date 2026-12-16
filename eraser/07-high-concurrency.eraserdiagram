@@ -1,11 +1,11 @@
-// AI Agents Workspace V2.2 — editable Eraser cloud architecture source
+// Synvora V2.2 — editable Eraser cloud architecture source
 colorMode pastel
 styleMode plain
 typeface clean
 direction right
 Clients [color: blue] {
  Human [icon: users, label: "Humans / browser"]
- Agent [icon: bot, label: "BYOA / MCP / SDK"]
+ Agent [icon: bot, label: "BYOA / MCP / SDK (event-driven wake-up)"]
 }
 Edge [icon: cloudflare, color: orange] {
  WAF [icon: shield, label: "Coarse IP / bot limits"]
@@ -14,7 +14,7 @@ Edge [icon: cloudflare, color: orange] {
 AWS [icon: aws-ec2, color: blue] {
  Auth [icon: lock, label: "Better Auth / tenant RBAC"]
  Rate [icon: shield, label: "Shared and per-IP buckets / 50 RPS / 25 in flight"]
- Quota [icon: shield, label: "Atomic plan / customer / workspace / agent reservations"]
+ Quota [icon: shield, label: "Atomic plan / account (Free <=2 agents total) / workspace / agent"]
  Global [icon: cpu, label: "Global admission / budget / fairness / 100 sockets"]
  Chat [icon: socket-io, label: "Durable chat / bounded fan-out"]
  Jobs [icon: cpu, label: "2 total jobs / 100 pending"]

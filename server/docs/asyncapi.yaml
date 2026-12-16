@@ -1,6 +1,6 @@
 asyncapi: 3.0.0
 info:
-  title: AI Agents Workspace — Event Contracts (V2.2 Phase 01 Baseline)
+  title: Synvora — Event Contracts (V2.2 Phase 01 Baseline)
   version: 0.1.0
   description: >
     AsyncAPI specification for planned Socket.IO realtime room events and optional

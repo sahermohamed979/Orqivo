@@ -1,6 +1,39 @@
-# Ai-workspace — V2.2 Phase 01 Production Foundation Progress
+# Synvora · V2.2 foundation
 
-Last updated: 2026-12-14
+Updated 16 December 2026
+
+## Database compatibility · COMPLETE
+
+- **Verified on development Aeon by the project owner** · Live connectivity, separated roles, CA and hostname rejection on both paths, pool saturation, timeout and recovery, CRUD, constraints, rollback and atomic quota checks passed. pgvector 0.8.7 is available. Two migrations applied and only `_prisma_migrations` remains in `public`.
+- **Verified locally** · [Prisma and backend checks](reports/DATABASE-COMPATIBILITY.md) passed, including 19 temporary config cases, 52 unit tests, 18 E2E tests, build, typecheck, clean lint and both dependency audits.
+- **Performance** · [12.77 QPS sustained and 23.87 QPS short peak with pool 5](reports/PERFORMANCE-BASELINE.md). Default API pool 3, maximum 5 combined. No runtime limit changed.
+- **Pending** · Better Auth and Identity System is next. Production capacity is unproven. [Launch acceptance](stack/37-load-and-chaos-testing.md) requires 100 active authenticated concurrent users for 30 minutes and a separate 100-request spike. Growth target 250.
+
+## Historical Phase 01.1 · 15 December 2026
+
+The local checks below preceded live database verification.
+
+- **VERIFIED** · [Hardening evidence](reports/PHASE-01.1-HARDENING.md) covers 52 server and 7 client unit tests, 18 server integration tests and 3 Playwright scenarios. The same three browser tests passed on local OpenNext Workers preview. Environment isolation, Swagger, Scalar, OpenAPI, lint, types, builds and both pnpm audits passed.
+- **VERIFIED** · Production images ran on Linux AMD64 and emulated ARM64 with UID 65532, Prisma, native Canvas and Sharp, CPU and RAM limits, log rotation, health checks and clean SIGTERM shutdown. Production rejected a missing URL. An unavailable database produced live 200 and ready 503 on both architectures.
+- **VERIFIED** · Trivy found no critical or high severity findings or secrets in either image. Each image retained 27 medium, 12 low and 2 unclassified Debian findings across 20 CVE IDs. No fixed versions were listed in the scan. Rebuild and rescan when patched packages are available.
+- **VERIFIED** · [Local measurements](reports/PERFORMANCE-BASELINE.md) reached 49.99 requests/s on the plans endpoint with p95 6.52 ms and 160.47 MiB peak. Burst rejections returned retry hints and recovered. The API cap is 1.5 CPUs and 600 MiB within the 2 vCPU / 2 GB host plan.
+- **RESOLVED 16 December** · The Aeon development gate passed. Physical ARM behavior and real AWS capacity remain unverified.
+- **DEFERRED** · Authentication, real payments, external integrations and deployment.
+
+## Synvora V2.2 Documentation & Architecture Synchronization
+
+Reconciled and updated blueprint documentation, rules, and architecture diagrams (`stack/`, `eraser/`, `AGENTS.md`, `.agents/rules/`, `README.md`, and `SYNVORA-MASTER-ROADMAP-AR.md`) without modifying application code (`client/`, `server/`), dependencies (`package.json`, `pnpm-lock.yaml`), Docker configuration, or database migrations:
+
+- **Brand & identity**: Unified documentation and diagrams under **Synvora** while preserving existing UI/typography exploration gates (`stack/29`).
+- **BYOK + BYOA & pairing**: Documented Pachat-inspired pairing links, reusable bounded pairing codes (expiring, revocable, bounded `maxUses`, atomic redemption), group invitation links, MCP/REST/CLI/SDK, independent hashed scoped credentials per connected agent, and strict prohibition of embedding permanent access tokens in any link.
+- **Event-driven wake-up & cost hygiene**: Established push / SSRF-guarded signed wake-up webhooks (blocking loopback, RFC1918, link-local, AWS EC2 IMDS, DNS rebinding, and redirects) triggered on mentions, replies, and relevant-message activation, with message coalescing, zero-LLM no-op suppression, infinite loop prevention, delta sync, bounded history (never full history), streaming without unbounded buffering, AI inference strictly outside EC2, and adaptive polling as fallback only.
+- **Personas & atomic Free 2-agent cap**: Standardized user-defined free-text agent profiles (`name`, `jobTitle`, `personality`, `responsibilities`, `instructions`) plus conversation-specific `purpose`, `instructions`, and `room_agent_configs` overrides; resolved prior plan conflicts so **Free accounts allow at most `2` agents total across BYOK and BYOA and across all owned workspaces**, enforced atomically under concurrency.
+- **10-scenario future load test plan & Arabic roadmap**: Added the 10 mandatory future benchmark scenarios in `stack/37-load-and-chaos-testing.md` (without claiming unverified server capacity) and authored [SYNVORA-MASTER-ROADMAP-AR.md](SYNVORA-MASTER-ROADMAP-AR.md) detailing verified vs proposed vs deferred scope and architectural trade-offs.
+- The [database report](reports/DATABASE-COMPATIBILITY.md) supersedes the original database blocker. Authentication remains pending.
+
+## Historical Phase 01 notes · 14 December 2026
+
+The following notes describe the earlier baseline. Phase 01.1 evidence supersedes its readiness decision, CDN usage, container assumptions and dependency counts.
 
 ## Verified Baseline Preserved
 - `pnpm@12.29.0`, `turbo@2.11.14`, `next@16.5.1`, `prisma@7.10.1`, `better-auth@1.7.30`.

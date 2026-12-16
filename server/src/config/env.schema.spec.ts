@@ -39,10 +39,13 @@ describe('single-node launch profile and environment validation', () => {
 
   it('defaults API_DOCS_ENABLED=false and LOG_LEVEL=info in production', () => {
     const prod = validateEnv({
+      DATABASE_URL: 'postgresql://example.test/db?sslmode=verify-full',
+      DATABASE_REQUIRED: 'false',
       NODE_ENV: 'production',
       CORS_ORIGIN: 'https://app.example.com',
     });
     expect(prod.API_DOCS_ENABLED).toBe(false);
+    expect(prod.DATABASE_REQUIRED).toBe(true);
     expect(prod.LOG_LEVEL).toBe('info');
   });
 
@@ -68,14 +71,49 @@ describe('single-node launch profile and environment validation', () => {
     ).toThrow('OTEL_EXPORTER_OTLP_ENDPOINT');
   });
 
+  it('blocks weak DB URLs, wildcard origins and optional production databases', () => {
+    for (const url of [
+      'https://example.com/db',
+      'postgres://db/db?sslmode=disable',
+      'postgres://db/db?sslmode=require&sslmode=verify-full',
+      'postgres://db/db?ssl=false',
+      'postgres://db/db?host=other',
+    ]) {
+      expect(() => validateEnv({ DATABASE_URL: url })).toThrow('DATABASE_URL');
+    }
+    expect(() =>
+      validateEnv({
+        NODE_ENV: 'production',
+        DATABASE_REQUIRED: 'false',
+        CORS_ORIGIN: 'https://app.example.com',
+      }),
+    ).toThrow('DATABASE_URL');
+    for (const origin of [
+      '*',
+      'null',
+      'https://*.example.com',
+      'https://example.com/path',
+    ]) {
+      expect(() => validateEnv({ CORS_ORIGIN: origin })).toThrow('CORS_ORIGIN');
+    }
+  });
+
   it('parses CORS origins and TRUST_PROXY safely', () => {
     expect(parseCorsOrigins(' https://a.test , https://b.test ')).toEqual([
       'https://a.test',
       'https://b.test',
     ]);
     expect(parseTrustProxy('false')).toBe(false);
-    expect(parseTrustProxy('true')).toBe(true);
-    expect(parseTrustProxy('1')).toBe('1');
+    for (const proxy of [
+      'true',
+      '1',
+      '0.0.0.0/0',
+      '::/0',
+      '10.0.0.1/33',
+      '127.0.0.1,',
+    ]) {
+      expect(() => parseTrustProxy(proxy)).toThrow('TRUST_PROXY');
+    }
     expect(parseTrustProxy('10.0.0.1, 172.16.0.0/12')).toEqual([
       '10.0.0.1',
       '172.16.0.0/12',

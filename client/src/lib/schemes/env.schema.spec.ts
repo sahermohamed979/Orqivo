@@ -7,7 +7,7 @@ describe("frontend environment isolation", () => {
   it("parses safe NEXT_PUBLIC_* defaults", () => {
     const parsed = clientEnvSchema.parse({});
     expect(parsed.NEXT_PUBLIC_API_URL).toBe("http://localhost:4000");
-    expect(parsed.NEXT_PUBLIC_APP_NAME).toBe("Ai-workspace");
+    expect(parsed.NEXT_PUBLIC_APP_NAME).toBe("Synvora");
     expect(parsed.NEXT_PUBLIC_APP_ENV).toBe("development");
   });
 

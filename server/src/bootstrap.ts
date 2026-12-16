@@ -1,3 +1,4 @@
+import { installAdmission } from './core/admission/admission.interceptor.js';
 import helmet from '@fastify/helmet';
 import {
   FastifyAdapter,
@@ -19,14 +20,13 @@ export function createFastifyAdapter(env: EnvConfig): FastifyAdapter {
     bodyLimit: env.HTTP_BODY_LIMIT_BYTES,
     requestTimeout: env.HTTP_TIMEOUT_MS,
     trustProxy: parseTrustProxy(env.TRUST_PROXY),
+    requestIdHeader: false,
     genReqId: (req: IncomingMessage) =>
       resolveRequestId(req.headers['x-request-id']),
   });
 }
 
-export async function configureApp(
-  app: NestFastifyApplication,
-): Promise<void> {
+export async function configureApp(app: NestFastifyApplication): Promise<void> {
   app.useLogger(app.get(PinoNestLogger));
 
   const appConfig = app.get(AppConfigService);
@@ -39,6 +39,7 @@ export async function configureApp(
   >[0];
   await app.register(helmetPlugin, {
     contentSecurityPolicy: {
+      useDefaults: false,
       directives: {
         defaultSrc: ["'none'"],
         frameAncestors: ["'none'"],
@@ -49,6 +50,8 @@ export async function configureApp(
     referrerPolicy: { policy: 'no-referrer' },
     crossOriginResourcePolicy: { policy: 'same-origin' },
   });
+
+  installAdmission(app, appConfig.get('HTTP_TIMEOUT_MS'));
 
   fastify.addHook('onSend', async (request, reply, payload) => {
     if (!reply.hasHeader('x-request-id') && typeof request.id === 'string') {
@@ -76,6 +79,5 @@ export async function configureApp(
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   });
 
-  setupApiDocs(app, appConfig.isApiDocsEnabled());
-  app.enableShutdownHooks();
+  await setupApiDocs(app, appConfig.isApiDocsEnabled());
 }
